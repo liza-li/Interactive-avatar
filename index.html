@@ -10,20 +10,96 @@
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#192946 0%,var(--bg) 64%);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg)}
     main{width:min(100% - 36px,860px);margin:0 auto;padding:clamp(70px,12vh,155px) 0 80px;text-align:center}
     .eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2.4rem,7vw,4.7rem);letter-spacing:-.055em;line-height:1.12;margin:18px 0 20px}.lead{font-size:clamp(1.03rem,2.3vw,1.25rem);color:var(--muted);max-width:590px;margin:0 auto}
-    .frame{margin:56px auto 0;min-height:320px;display:grid;place-items:center;padding:36px;background:linear-gradient(145deg,rgba(28,44,71,.7),rgba(14,22,39,.86));border:1px solid var(--line);border-radius:20px}.symbol{margin:0 auto 24px;width:90px;height:90px;display:block}.frame h2{font-size:1.25rem;letter-spacing:-.02em;margin:0 0 6px}.frame p{margin:0;color:var(--muted)}footer{margin-top:42px;font-size:.83rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:3px}@media(prefers-reduced-motion:no-preference){.symbol{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}}
+    footer{margin-top:24px;font-size:.9rem;color:var(--muted)}a{color:var(--accent)}
+  main{width:min(100% - 36px,1120px);padding-top:clamp(48px,8vh,90px)}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px;margin-top:36px;text-align:left}article{background:#131f34;border:1px solid var(--line);border-radius:16px;overflow:hidden}article div{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}article h2{margin:0 auto 0 0;font-size:1rem}canvas{width:100%;height:350px;display:block;background:#112b29;touch-action:none;cursor:grab}button,select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
   </style>
 </head>
 <body>
   <main>
     <div class="eyebrow">Research Project · Interactive Visualization</div>
     <h1>Interactive Avatar Demo</h1>
-    <p class="lead">A browser-based space for exploring 3D avatars, geometry, and animation.</p>
-    <section class="frame" aria-label="Viewer placeholder"><div>
-      <svg class="symbol" viewBox="0 0 90 90" fill="none" aria-hidden="true"><path d="M45 5 78 24v41L45 85 12 65V24L45 5Z" stroke="#8fbdff" stroke-width="2"/><path d="M45 5v40m33-21L45 45 12 24m33 21v40M12 65l33-20 33 20M12 24l66 41M78 24 12 65" stroke="#8fbdff" stroke-width="1.4" opacity=".55"/><circle cx="45" cy="45" r="5" fill="#bedaff"/></svg>
-      <h2>Interactive Viewer — Coming Soon</h2>
-      <p>Avatar models, pose controls, and rendering comparisons will appear here.</p>
-    </div></section>
+    <p class="lead">Explore a procedural placeholder avatar while the project assets are being prepared.</p>
+    <section aria-label="Avatar comparison"></section><p>Drag to orbit · Scroll or use the buttons to zoom · Choose a pose in either panel</p>
     <footer>Project website under development · <a href="https://github.com/liza-li/Interactive-avatar-demo">GitHub repository</a></footer>
   </main>
+<template><article><div><h2></h2><label>Pose <select><option>Neutral</option><option>Wave</option><option>Stride</option></select></label></div><canvas aria-label="Interactive placeholder avatar"></canvas><div><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button>Reset view</button></div></article></template>
+<script>
+const template = document.querySelector('template');
+for (const [index, color] of ['#70dfbd', '#e7bd85'].entries()) {
+  const panel = template.content.firstElementChild.cloneNode(true);
+  document.querySelector('section').append(panel);
+  panel.querySelector('h2').textContent = ['Avatar A', 'Avatar B'][index];
+  const canvas = panel.querySelector('canvas');
+  const pose = panel.querySelector('select');
+  pose.selectedIndex = index;
+  const context = canvas.getContext('2d');
+  let yaw = 0.35, pitch = 0.1, zoom = 1;
+  function draw() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    context.scale(ratio, ratio);
+    function project([x,y,z]) {
+      const side = x*Math.cos(yaw) + z*Math.sin(yaw);
+      const depth = z*Math.cos(yaw) - x*Math.sin(yaw);
+      const vertical = (y-1)*Math.cos(pitch) - depth*Math.sin(pitch);
+      return [width/2 + side*125*zoom, height/2 - vertical*125*zoom, depth*Math.cos(pitch) + (y-1)*Math.sin(pitch)];
+    }
+    function line(a,b,stroke,size) {
+      context.beginPath();
+      context.moveTo(...a.slice(0,2));
+      context.lineTo(...b.slice(0,2));
+      context.strokeStyle = stroke;
+      context.lineWidth = size;
+      context.lineCap = 'round';
+      context.stroke();
+    }
+    for (let i=-4;i<=4;i++) {
+      line(project([i/4,0,-1]),project([i/4,0,1]),'#315651',1);
+      line(project([-1,0,i/4]),project([1,0,i/4]),'#315651',1);
+    }
+    const wave = pose.value === 'Wave', stride = pose.value === 'Stride';
+    const bones = [[[0,1.05,0],[0,1.51,0],.35], [[0,1.77,0],[0,1.78,0],.29]];
+    for (const side of [-1,1]) {
+      const raised = wave && side === 1;
+      const step = stride ? side*.28 : 0;
+      const shoulder = [side*.21,1.51,0], elbow = [side*.39,raised ? 1.55 : 1.2,step];
+      const hip = [side*.12,1.04,0], knee = [side*.14,.55,step];
+      bones.push([[0,1.50,0],shoulder,.15],[shoulder,elbow,.13],
+        [elbow,[side*.46,raised ? 1.88 : .94,step+.04],.10],
+        [hip,knee,.18],[knee,[side*.15,.12,step*1.8],.13],
+        [[side*.15,.12,step*1.8],[side*.15,.09,step*1.8+.13],.11]);
+    }
+    bones.map(([a,b,size]) => [project(a),project(b),size])
+      .sort(([a,b],[c,d]) => a[2]+b[2]-c[2]-d[2])
+      .forEach(([a,b,size]) => {
+        line(a,b,'#163e37',size*125*zoom+3);
+        line(a,b,color,size*125*zoom);
+      });
+  }
+  function magnify(factor) {
+    zoom = Math.max(.5,Math.min(3,zoom*factor));
+    draw();
+  }
+  canvas.addEventListener('pointerdown', event => canvas.setPointerCapture(event.pointerId));
+  canvas.addEventListener('pointermove', event => {
+    if (!canvas.hasPointerCapture(event.pointerId)) return;
+    yaw += event.movementX*.012;
+    pitch = Math.max(-1,Math.min(1,pitch+event.movementY*.012));
+    draw();
+  });
+  canvas.addEventListener('wheel', event => {
+    event.preventDefault();
+    magnify(event.deltaY < 0 ? 1.1 : 1/1.1);
+  }, {passive:false});
+  const [plus,minus,reset] = panel.querySelectorAll('button');
+  plus.onclick = () => magnify(1.2);
+  minus.onclick = () => magnify(1/1.2);
+  reset.onclick = () => { yaw=.35; pitch=.1; zoom=1; draw(); };
+  pose.onchange = draw;
+  new ResizeObserver(draw).observe(canvas);
+}
+</script>
 </body>
 </html>
