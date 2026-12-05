@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive Avatar Demo — project page and avatar visualization.">
+  <title>Interactive Avatar Demo</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--fg:#edf2fa;--muted:#aebbd0;--line:#2c3953;--accent:#8fbdff}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#192946 0%,var(--bg) 64%);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg)}
+    main{width:min(100% - 36px,860px);margin:0 auto;padding:clamp(70px,12vh,155px) 0 80px;text-align:center}
+    .eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2.4rem,7vw,4.7rem);letter-spacing:-.055em;line-height:1.12;margin:18px 0 20px}.lead{font-size:clamp(1.03rem,2.3vw,1.25rem);color:var(--muted);max-width:590px;margin:0 auto}
+    .frame{margin:56px auto 0;min-height:320px;display:grid;place-items:center;padding:36px;background:linear-gradient(145deg,rgba(28,44,71,.7),rgba(14,22,39,.86));border:1px solid var(--line);border-radius:20px}.symbol{margin:0 auto 24px;width:90px;height:90px;display:block}.frame h2{font-size:1.25rem;letter-spacing:-.02em;margin:0 0 6px}.frame p{margin:0;color:var(--muted)}footer{margin-top:42px;font-size:.83rem;color:var(--muted)}a{color:var(--accent);text-underline-offset:3px}@media(prefers-reduced-motion:no-preference){.symbol{animation:float 5s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px)}}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Research Project · Interactive Visualization</div>
+    <h1>Interactive Avatar Demo</h1>
+    <p class="lead">A browser-based space for exploring 3D avatars, geometry, and animation.</p>
+    <section class="frame" aria-label="Viewer placeholder"><div>
+      <svg class="symbol" viewBox="0 0 90 90" fill="none" aria-hidden="true"><path d="M45 5 78 24v41L45 85 12 65V24L45 5Z" stroke="#8fbdff" stroke-width="2"/><path d="M45 5v40m33-21L45 45 12 24m33 21v40M12 65l33-20 33 20M12 24l66 41M78 24 12 65" stroke="#8fbdff" stroke-width="1.4" opacity=".55"/><circle cx="45" cy="45" r="5" fill="#bedaff"/></svg>
+      <h2>Interactive Viewer — Coming Soon</h2>
+      <p>Avatar models, pose controls, and rendering comparisons will appear here.</p>
+    </div></section>
+    <footer>Project website under development · <a href="https://github.com/liza-li/Interactive-avatar-demo">GitHub repository</a></footer>
+  </main>
+</body>
+</html>
