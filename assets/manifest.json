@@ -1,0 +1,447 @@
+{
+  "version": 1,
+  "generated": "2026-12-09",
+  "contactSheet": "assets/data/contact-sheet.jpg",
+  "defaults": {
+    "subject": "00021",
+    "pose": "take10-f000011",
+    "baseline": "d3human"
+  },
+  "subjects": [
+    {
+      "id": "00021",
+      "label": "Subject 00021"
+    },
+    {
+      "id": "00036",
+      "label": "Subject 00036"
+    }
+  ],
+  "poses": [
+    {
+      "id": "take10-f000011",
+      "label": "Take 10 \u00b7 frame 11",
+      "view": {
+        "yaw": -0.6554,
+        "pitch": 0.1388
+      }
+    },
+    {
+      "id": "take10-f000031",
+      "label": "Take 10 \u00b7 frame 31",
+      "view": {
+        "yaw": -1.9234,
+        "pitch": 0.1274
+      }
+    }
+  ],
+  "methods": [
+    {
+      "id": "lesa",
+      "name": "LESA",
+      "ours": true,
+      "color": "#0b8f6a",
+      "appearanceKind": "mesh",
+      "provenance": "native",
+      "badge": "Native layered surface",
+      "representationLabel": "Base + garment mesh",
+      "representationNote": "Explicit body and garment surfaces with learned per-vertex colour and pose-dependent deformation.",
+      "provenanceNote": "Native LESA output: layered base and garment surfaces, per-vertex colour.",
+      "assets": {
+        "00021": {
+          "take10-f000011": {
+            "surface": "assets/data/lesa/00021/take10-f000011/surface.ply",
+            "provenance": "native",
+            "note": "Native LESA posed surfaces at Take 10 frame 11, vertex-coloured.",
+            "bbox": [
+              -0.5276,
+              0.2697,
+              -0.3642,
+              0.2803,
+              1.9106,
+              0.2876
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/lesa/00021/take10-f000031/surface.ply",
+            "provenance": "native",
+            "note": "Native LESA posed surfaces at Take 10 frame 31, vertex-coloured.",
+            "bbox": [
+              -0.2018,
+              0.271,
+              -0.5575,
+              0.1902,
+              1.8933,
+              0.1993
+            ]
+          }
+        },
+        "00036": {
+          "take10-f000011": {
+            "surface": "assets/data/lesa/00036/take10-f000011/surface.ply",
+            "provenance": "native",
+            "note": "Native LESA posed surfaces at Take 10 frame 11, vertex-coloured.",
+            "bbox": [
+              -0.2754,
+              0.268,
+              -0.3159,
+              0.3471,
+              1.9786,
+              0.1326
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/lesa/00036/take10-f000031/surface.ply",
+            "provenance": "native",
+            "note": "Native LESA posed surfaces at Take 10 frame 31, vertex-coloured.",
+            "bbox": [
+              -0.3354,
+              0.2648,
+              -0.4085,
+              0.2206,
+              1.973,
+              0.1224
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d3human",
+      "name": "D3Human",
+      "color": "#7c5cff",
+      "appearanceKind": "mesh",
+      "provenance": "derived",
+      "badge": "Native mesh \u00b7 baked colour",
+      "representationLabel": "Triangle mesh",
+      "representationNote": "Marching-tets body + cloth mesh. Geometry is native; colour is baked from the method's appearance field for display.",
+      "provenanceNote": "Geometry is the native D3Human mesh; its canonical neural albedo is sampled per vertex (the eval renderer also outputs kd directly), so colour is a faithful bake rather than a re-render.",
+      "assets": {
+        "00021": {
+          "take10-f000011": {
+            "surface": "assets/data/d3human/00021/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5235,
+              0.2573,
+              -0.4178,
+              0.3955,
+              1.9077,
+              0.2834
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/d3human/00021/take10-f000031/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.3849,
+              0.2537,
+              -0.5417,
+              0.4316,
+              2.0135,
+              0.1847
+            ]
+          }
+        },
+        "00036": {
+          "take10-f000011": {
+            "surface": "assets/data/d3human/00036/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.2333,
+              0.2677,
+              -0.3177,
+              0.3459,
+              1.9841,
+              0.1023
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/d3human/00036/take10-f000031/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.3242,
+              0.2642,
+              -0.4163,
+              0.2215,
+              1.9785,
+              0.1262
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "exavatar",
+      "name": "ExAvatar",
+      "color": "#e0623d",
+      "appearanceKind": "splats",
+      "provenance": "native",
+      "badge": "Native 3DGS",
+      "representationLabel": "SH0 \u00b7 3D Gaussians",
+      "representationNote": "3D Gaussians bound to SMPL-X joints and deformed with the body. Posed Gaussians are exported directly.",
+      "provenanceNote": "Native ExAvatar posed 3D Gaussians (SH degree 0).",
+      "assets": {
+        "00021": {
+          "take10-f000011": {
+            "splats": "assets/data/exavatar/00021/take10-f000011/splats.ply",
+            "geometry": "assets/data/exavatar/00021/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5495,
+              0.1484,
+              -0.3561,
+              0.2757,
+              1.9092,
+              0.3329
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/exavatar/00021/take10-f000031/splats.ply",
+            "geometry": "assets/data/exavatar/00021/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.2034,
+              0.1518,
+              -0.5444,
+              0.1821,
+              1.8934,
+              0.1851
+            ]
+          }
+        },
+        "00036": {
+          "take10-f000011": {
+            "splats": "assets/data/exavatar/00036/take10-f000011/splats.ply",
+            "geometry": "assets/data/exavatar/00036/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.2665,
+              0.2692,
+              -0.3046,
+              0.3425,
+              1.9773,
+              0.1273
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/exavatar/00036/take10-f000031/splats.ply",
+            "geometry": "assets/data/exavatar/00036/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3294,
+              0.2743,
+              -0.3994,
+              0.2059,
+              1.9713,
+              0.1075
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "splattingavatar",
+      "name": "SplattingAvatar",
+      "color": "#c026a3",
+      "appearanceKind": "splats",
+      "provenance": "native",
+      "badge": "Native 3DGS",
+      "representationLabel": "Mesh-embedded 3DGS",
+      "representationNote": "3D Gaussians embedded on the body mesh and carried by its deformation. Posed Gaussians are exported directly.",
+      "provenanceNote": "Native SplattingAvatar posed 3D Gaussians (SH degree 0).",
+      "assets": {
+        "00021": {
+          "take10-f000011": {
+            "splats": "assets/data/splattingavatar/00021/take10-f000011/splats.ply",
+            "geometry": "assets/data/splattingavatar/00021/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5221,
+              0.2897,
+              -0.3585,
+              0.2725,
+              1.8984,
+              0.2853
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/splattingavatar/00021/take10-f000031/splats.ply",
+            "geometry": "assets/data/splattingavatar/00021/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1946,
+              0.2942,
+              -0.5471,
+              0.1754,
+              1.8826,
+              0.1879
+            ]
+          }
+        },
+        "00036": {
+          "take10-f000011": {
+            "splats": "assets/data/splattingavatar/00036/take10-f000011/splats.ply",
+            "geometry": "assets/data/splattingavatar/00036/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.2709,
+              0.294,
+              -0.3062,
+              0.3445,
+              1.9662,
+              0.1287
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/splattingavatar/00036/take10-f000031/splats.ply",
+            "geometry": "assets/data/splattingavatar/00036/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3276,
+              0.2967,
+              -0.4012,
+              0.2114,
+              1.9594,
+              0.1127
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "ihuman",
+      "name": "iHuman",
+      "color": "#2563eb",
+      "appearanceKind": "splats",
+      "provenance": "native",
+      "badge": "Native 3DGS",
+      "representationLabel": "Animatable 3DGS",
+      "representationNote": "Animatable 3D Gaussians (83.6k, one per template face) with a learned deformation field. Exported as posed SH0 splats; the model's higher-order SH is truncated for a common viewer.",
+      "provenanceNote": "Native iHuman posed Gaussians. View-dependent SH truncated to degree 0 for consistency with the other 3DGS methods.",
+      "assets": {
+        "00021": {
+          "take10-f000011": {
+            "splats": "assets/data/ihuman/00021/take10-f000011/splats.ply",
+            "geometry": "assets/data/ihuman/00021/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5195,
+              0.2239,
+              -0.3509,
+              0.2673,
+              1.91,
+              0.3107
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/ihuman/00021/take10-f000031/splats.ply",
+            "geometry": "assets/data/ihuman/00021/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1974,
+              0.2262,
+              -0.5363,
+              0.1894,
+              1.9027,
+              0.1795
+            ]
+          }
+        },
+        "00036": {
+          "take10-f000011": {
+            "splats": "assets/data/ihuman/00036/take10-f000011/splats.ply",
+            "geometry": "assets/data/ihuman/00036/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.2736,
+              0.2739,
+              -0.3108,
+              0.3444,
+              1.9774,
+              0.1262
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/ihuman/00036/take10-f000031/splats.ply",
+            "geometry": "assets/data/ihuman/00036/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3794,
+              0.2671,
+              -0.3991,
+              0.2092,
+              1.9695,
+              0.0963
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "scarf",
+      "name": "SCARF",
+      "color": "#b45309",
+      "appearanceKind": "mesh",
+      "provenance": "derived",
+      "badge": "Derived surface",
+      "representationLabel": "NeRF clothing",
+      "representationNote": "Hybrid representation: explicit body mesh plus an implicit NeRF clothing field. The clothing surface is extracted for display.",
+      "provenanceNote": "Derived surface: SCARF clothing is an implicit NeRF field; this mesh is extracted for browser display.",
+      "assets": {
+        "00021": {
+          "take10-f000011": {
+            "surface": "assets/data/scarf/00021/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5504,
+              0.2674,
+              -0.3617,
+              0.2848,
+              1.9174,
+              0.2816
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/scarf/00021/take10-f000031/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.2167,
+              0.2694,
+              -0.5525,
+              0.2005,
+              1.9018,
+              0.1928
+            ]
+          }
+        },
+        "00036": {
+          "take10-f000011": {
+            "surface": "assets/data/scarf/00036/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.2781,
+              0.2798,
+              -0.3151,
+              0.3646,
+              1.9869,
+              0.1457
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/scarf/00036/take10-f000031/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.3539,
+              0.2816,
+              -0.4192,
+              0.2193,
+              1.9782,
+              0.1317
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

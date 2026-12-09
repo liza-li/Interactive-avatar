@@ -3,103 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive Avatar Demo — project page and avatar visualization.">
-  <title>Interactive Avatar</title>
-  <style>
-    :root{color-scheme:dark;--bg:#0b1020;--fg:#edf2fa;--muted:#aebbd0;--line:#2c3953;--accent:#8fbdff}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#192946 0%,var(--bg) 64%);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--fg)}
-    main{width:min(100% - 36px,860px);margin:0 auto;padding:clamp(70px,12vh,155px) 0 80px;text-align:center}
-    .eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2.4rem,7vw,4.7rem);letter-spacing:-.055em;line-height:1.12;margin:18px 0 20px}.lead{font-size:clamp(1.03rem,2.3vw,1.25rem);color:var(--muted);max-width:590px;margin:0 auto}
-    footer{margin-top:24px;font-size:.9rem;color:var(--muted)}a{color:var(--accent)}
-  main{width:min(100% - 36px,1120px);padding-top:clamp(48px,8vh,90px)}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px;margin-top:36px;text-align:left}article{background:#131f34;border:1px solid var(--line);border-radius:16px;overflow:hidden}article div{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}article h2{margin:0 auto 0 0;font-size:1rem}canvas{width:100%;height:350px;display:block;background:#112b29;touch-action:none;cursor:grab}button,select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px}
-  </style>
+  <meta name="description" content="Interactive side-by-side comparison of animatable human avatar reconstructions on the XHuman dataset: LESA versus D3Human, ExAvatar, SplattingAvatar, iHuman and SCARF.">
+  <title>Interactive Avatar Comparison · LESA</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./assets/vendor/three/three.module.js",
+      "three/addons/": "./assets/vendor/three/addons/",
+      "@mkkellogg/gaussian-splats-3d": "./assets/vendor/gaussian-splats-3d/gaussian-splats-3d.module.js"
+    }
+  }
+  </script>
 </head>
 <body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">XHuman benchmark · interactive 3D</p>
+      <h1>Animatable human avatars,<br><span>side by side.</span></h1>
+      <p class="lead">
+        Drag either viewport to orbit, scroll to zoom, and right-drag to pan.
+        Both panels share one camera by default, plus one subject, one pose and one
+        world frame — so what you compare is the reconstruction, not the view.
+      </p>
+      <p class="hero-meta">
+        <span>6 methods</span><span>2 subjects</span><span>2 poses</span><span>native representations</span>
+      </p>
+    </div>
+  </header>
+
   <main>
-    <div class="eyebrow">Research Project · Interactive Visualization</div>
-    <h1>Interactive Avatar</h1>
-    <p class="lead">Explore a procedural placeholder avatar while the project assets are being prepared.</p>
-    <section aria-label="Avatar comparison"></section><p>Drag to orbit · Scroll or use the buttons to zoom · Choose a pose in either panel</p>
-    <footer>Project website under development · <a href="https://github.com/liza-li/Interactive-avatar-demo">GitHub repository</a></footer>
+    <section class="viewer-section wrap" aria-label="Interactive avatar comparison">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label class="field">
+            <span>Subject</span>
+            <select id="subject-select"></select>
+          </label>
+          <label class="field">
+            <span>Pose</span>
+            <select id="pose-select"></select>
+          </label>
+        </div>
+
+        <div class="toolbar-group segmented" role="group" aria-label="Display mode">
+          <button type="button" id="mode-appearance" class="segment active" aria-pressed="true">Appearance</button>
+          <button type="button" id="mode-geometry" class="segment" aria-pressed="false">Geometry</button>
+        </div>
+
+        <div class="toolbar-group toggles">
+          <label class="check"><input type="checkbox" id="wireframe-toggle"> Wireframe</label>
+          <label class="check"><input type="checkbox" id="sync-toggle" checked> Sync cameras</label>
+          <label class="check"><input type="checkbox" id="rotate-toggle"> Auto-rotate</label>
+          <button type="button" class="ghost" id="reset-view">Reset view</button>
+        </div>
+      </div>
+
+      <div class="stage-grid" id="stage-grid">
+        <article class="panel" id="panel-baseline">
+          <header class="panel-head">
+            <label class="field method-field">
+              <span>Baseline</span>
+              <select id="method-select"></select>
+            </label>
+            <div class="badges" id="baseline-badges"></div>
+          </header>
+          <div class="stage" id="stage-baseline">
+            <canvas id="canvas-baseline" aria-label="Baseline avatar viewport"></canvas>
+            <div class="stage-overlay" id="overlay-baseline" hidden>
+              <div class="spinner"></div>
+              <p class="overlay-text">Loading asset…</p>
+            </div>
+            <div class="stage-hint">drag · scroll · right-drag</div>
+          </div>
+          <footer class="panel-foot">
+            <p class="provenance" id="baseline-provenance"></p>
+            <p class="asset-path" id="baseline-asset-path"></p>
+          </footer>
+        </article>
+
+        <article class="panel ours" id="panel-ours">
+          <header class="panel-head">
+            <div class="ours-title">
+              <span class="ours-dot" aria-hidden="true"></span>
+              <h2>LESA <span class="ours-tag">Ours</span></h2>
+            </div>
+            <div class="badges" id="ours-badges"></div>
+          </header>
+          <div class="stage" id="stage-ours">
+            <canvas id="canvas-ours" aria-label="LESA avatar viewport"></canvas>
+            <div class="stage-overlay" id="overlay-ours" hidden>
+              <div class="spinner"></div>
+              <p class="overlay-text">Loading asset…</p>
+            </div>
+            <div class="stage-hint">drag · scroll · right-drag</div>
+          </div>
+          <footer class="panel-foot">
+            <p class="provenance" id="ours-provenance"></p>
+            <p class="asset-path" id="ours-asset-path"></p>
+          </footer>
+        </article>
+      </div>
+
+      <p class="caption">
+        All assets are exported from models trained on the same subject and evaluated on the
+        same XHuman test frame. Every method is shown in its native or explicitly derived
+        representation; the badge on each panel states which. Cameras are synchronized by
+        default. Meshes are rendered with vertex colours, 3D Gaussians with a WebGL splat
+        rasterizer.
+      </p>
+    </section>
+
+    <section class="notes wrap" aria-label="Representation notes">
+      <h2>What each panel shows</h2>
+      <div class="notes-grid" id="representation-notes"></div>
+      <p class="fineprint">
+        “Native” means the asset comes directly from the method’s own representation
+        (mesh or 3D Gaussians). “Derived” means an explicit surface was extracted from an
+        implicit representation for display and is labelled as such. Derived assets are not
+        the method’s native output and may under- or over-state its rendering quality.
+      </p>
+    </section>
+
+    <section class="notes wrap" aria-label="Asset pipeline">
+      <h2>Pipeline &amp; provenance</h2>
+      <div class="pipeline">
+        <div>
+          <h3>Same subject, pose, frame</h3>
+          <p>Each method is evaluated on XHuman Take&nbsp;10 frames 11 and 31. Posed assets
+          share the XHuman world frame (metres, y-up), so no per-panel normalisation is
+          applied. A canonical pose is deliberately not shown: each codebase defines it
+          differently, which would compare poses rather than methods.</p>
+        </div>
+        <div>
+          <h3>Representation-faithful export</h3>
+          <p>3DGS methods export posed Gaussians (SH degree 0); mesh methods export triangle
+          surfaces with per-vertex colour. SCARF’s clothing is an implicit NeRF field, so an
+          explicit surface is extracted and marked “derived”.</p>
+        </div>
+        <div>
+          <h3>Web delivery</h3>
+          <p>Static site, no build step. Gaussian splats use
+          <a href="https://github.com/mkkellogg/GaussianSplats3D" target="_blank" rel="noreferrer">GaussianSplats3D</a>;
+          meshes use <a href="https://threejs.org" target="_blank" rel="noreferrer">three.js</a>.
+          Interaction design follows
+          <a href="https://hailin545.github.io/tavatar/" target="_blank" rel="noreferrer">TAvatar</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="notes wrap" aria-label="Methods">
+      <h2>Methods</h2>
+      <ul class="method-list" id="method-list"></ul>
+      <p class="fineprint">
+        Reconstructions were produced by the authors’ released code with checkpoints trained
+        for this comparison. Please cite the original papers when referring to a method.
+      </p>
+    </section>
   </main>
-<template><article><div><h2></h2><label>Pose <select><option>Neutral</option><option>Wave</option><option>Stride</option></select></label></div><canvas aria-label="Interactive placeholder avatar"></canvas><div><button aria-label="Zoom in">+</button><button aria-label="Zoom out">−</button><button>Reset view</button></div></article></template>
-<script>
-const template = document.querySelector('template');
-for (const [index, color] of ['#70dfbd', '#e7bd85'].entries()) {
-  const panel = template.content.firstElementChild.cloneNode(true);
-  document.querySelector('section').append(panel);
-  panel.querySelector('h2').textContent = ['Avatar A', 'Avatar B'][index];
-  const canvas = panel.querySelector('canvas');
-  const pose = panel.querySelector('select');
-  pose.selectedIndex = index;
-  const context = canvas.getContext('2d');
-  let yaw = 0.35, pitch = 0.1, zoom = 1;
-  function draw() {
-    const width = canvas.clientWidth, height = canvas.clientHeight;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = width * ratio;
-    canvas.height = height * ratio;
-    context.scale(ratio, ratio);
-    function project([x,y,z]) {
-      const side = x*Math.cos(yaw) + z*Math.sin(yaw);
-      const depth = z*Math.cos(yaw) - x*Math.sin(yaw);
-      const vertical = (y-1)*Math.cos(pitch) - depth*Math.sin(pitch);
-      return [width/2 + side*125*zoom, height/2 - vertical*125*zoom, depth*Math.cos(pitch) + (y-1)*Math.sin(pitch)];
-    }
-    function line(a,b,stroke,size) {
-      context.beginPath();
-      context.moveTo(...a.slice(0,2));
-      context.lineTo(...b.slice(0,2));
-      context.strokeStyle = stroke;
-      context.lineWidth = size;
-      context.lineCap = 'round';
-      context.stroke();
-    }
-    for (let i=-4;i<=4;i++) {
-      line(project([i/4,0,-1]),project([i/4,0,1]),'#315651',1);
-      line(project([-1,0,i/4]),project([1,0,i/4]),'#315651',1);
-    }
-    const wave = pose.value === 'Wave', stride = pose.value === 'Stride';
-    const bones = [[[0,1.05,0],[0,1.51,0],.35], [[0,1.77,0],[0,1.78,0],.29]];
-    for (const side of [-1,1]) {
-      const raised = wave && side === 1;
-      const step = stride ? side*.28 : 0;
-      const shoulder = [side*.21,1.51,0], elbow = [side*.39,raised ? 1.55 : 1.2,step];
-      const hip = [side*.12,1.04,0], knee = [side*.14,.55,step];
-      bones.push([[0,1.50,0],shoulder,.15],[shoulder,elbow,.13],
-        [elbow,[side*.46,raised ? 1.88 : .94,step+.04],.10],
-        [hip,knee,.18],[knee,[side*.15,.12,step*1.8],.13],
-        [[side*.15,.12,step*1.8],[side*.15,.09,step*1.8+.13],.11]);
-    }
-    bones.map(([a,b,size]) => [project(a),project(b),size])
-      .sort(([a,b],[c,d]) => a[2]+b[2]-c[2]-d[2])
-      .forEach(([a,b,size]) => {
-        line(a,b,'#163e37',size*125*zoom+3);
-        line(a,b,color,size*125*zoom);
-      });
-  }
-  function magnify(factor) {
-    zoom = Math.max(.5,Math.min(3,zoom*factor));
-    draw();
-  }
-  canvas.addEventListener('pointerdown', event => canvas.setPointerCapture(event.pointerId));
-  canvas.addEventListener('pointermove', event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
-    yaw += event.movementX*.012;
-    pitch = Math.max(-1,Math.min(1,pitch+event.movementY*.012));
-    draw();
-  });
-  canvas.addEventListener('wheel', event => {
-    event.preventDefault();
-    magnify(event.deltaY < 0 ? 1.1 : 1/1.1);
-  }, {passive:false});
-  const [plus,minus,reset] = panel.querySelectorAll('button');
-  plus.onclick = () => magnify(1.2);
-  minus.onclick = () => magnify(1/1.2);
-  reset.onclick = () => { yaw=.35; pitch=.1; zoom=1; draw(); };
-  pose.onchange = draw;
-  new ResizeObserver(draw).observe(canvas);
-}
-</script>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Interactive avatar comparison · built for research communication.</p>
+      <p class="fineprint">
+        Gaussian splat rendering: GaussianSplats3D (MIT). Mesh rendering: three.js (MIT).
+        Interaction inspired by the TAvatar project page.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>

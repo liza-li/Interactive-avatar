@@ -1,0 +1,5 @@
+*.ply binary
+*.png binary
+*.jpg binary
+*.glb binary
+*.wasm binary

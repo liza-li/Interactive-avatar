@@ -1,0 +1,13 @@
+# Raw exports and job logs (web assets are committed under assets/data/)
+staging/
+*.log
+*.err
+*.out
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
