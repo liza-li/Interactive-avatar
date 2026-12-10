@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -144,7 +145,8 @@ def install_hooks():
         if not match:
             return
         frame = int(match.group(1))
-        out = STATE['web_out'] / STATE['subject'] / f'take10-f{frame:06d}' / 'surface.ply'
+        pose_id = STATE.get('pose_by_frame', {}).get(frame, f'take10-f{frame:06d}')
+        out = STATE['web_out'] / STATE['subject'] / pose_id / 'surface.ply'
         write_colored_ply(out, vertices, faces, STATE['kd'])
         print(f'[export] posed surface -> {out}')
 
@@ -154,26 +156,33 @@ def install_hooks():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--subjects', nargs='+', default=['00021', '00036'])
-    parser.add_argument('--frames', nargs='+', type=int, default=[11, 31])
-    parser.add_argument('--take', default='Take10')
+    parser.add_argument('--subjects', nargs='+', default=None)
     parser.add_argument('--iteration', type=int, default=1000)
-    parser.add_argument('--out', default='staging/d3human')
+    parser.add_argument('--out', default=str(REPO.parent / 'Interactive-avatar' / 'staging' / 'd3human'))
     args = parser.parse_args()
+
+    cfg_path = Path(__file__).resolve().parent / 'subjects.json'
+    subjects = {s['id']: s for s in json.loads(cfg_path.read_text())['subjects']}
+    wanted = args.subjects or list(subjects)
 
     install_hooks()
     web_out = Path(args.out)
     base_cls = ev.Dataset_split_xhuman
 
-    for subject in args.subjects:
-        out_dir = REPO / 'res' / f'xhuman_{subject}_Take1_fulltrain_1200x800'
+    for subject in wanted:
+        cfg = subjects[subject]
+        frames = [p['frame'] for p in cfg['poses']]
+        pose_by_frame = {p['frame']: p['id'] for p in cfg['poses']}
+        take = cfg['take']
+        out_dir = REPO / 'res' / cfg['d3_run']
         if not out_dir.exists():
             raise FileNotFoundError(out_dir)
         STATE['subject'] = subject
         STATE['web_out'] = web_out
+        STATE['pose_by_frame'] = pose_by_frame
         STATE['kd'] = None
         STATE['canon_saved'] = False
-        ev.Dataset_split_xhuman = make_subset_dataset(base_cls, set(args.frames))
+        ev.Dataset_split_xhuman = make_subset_dataset(base_cls, set(frames))
 
         eval_out = web_out / subject / '_eval'
         argv = [
@@ -184,10 +193,10 @@ def main():
             '--config', 'configs/xhuman_fulltrain_1200x800.json',
             '--ckp-stage', 'split_cloth0',
             '--iteration', str(args.iteration),
-            '--takes', args.take,
+            '--takes', take,
             '--output-dir', str(eval_out),
         ]
-        print(f'[export] D3Human subject={subject} argv={argv}')
+        print(f'[export] D3Human subject={subject} take={take} frames={frames} argv={argv}')
         ev.main(argv)
         torch.cuda.empty_cache()
 

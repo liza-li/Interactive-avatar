@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import os
 import sys
 from pathlib import Path
@@ -143,17 +144,24 @@ def bake_colors(model, cloth_vertices: torch.Tensor, cloth_faces: np.ndarray,
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--subjects', nargs='+', default=['00021', '00036'])
-    parser.add_argument('--frames', nargs='+', type=int, default=[11, 31])
-    parser.add_argument('--take', default='Take10')
-    parser.add_argument('--out', default='staging/scarf')
+    parser.add_argument('--subjects', nargs='+', default=None)
+    parser.add_argument('--out', default='/home/zlimk/projects/Interactive-avatar/staging/scarf')
     args = parser.parse_args()
-    device = torch.device('cuda:0')
 
+    cfg_path = Path(__file__).resolve().parent / 'subjects.json'
+    subjects = {s['id']: s for s in json.loads(cfg_path.read_text())['subjects']}
+    wanted = args.subjects or list(subjects)
+    device = torch.device('cuda:0')
     out_root = Path(args.out)
-    for subject in args.subjects:
+
+    for subject in wanted:
+        cfg_subject = subjects[subject]
+        take = cfg_subject['take']
+        poses = cfg_subject['poses']
+        eval_root = Path(cfg_subject['scarf_eval'])
+
         cfg, model = ev.load_model(subject, 'hybrid', device)
-        canonical = EVAL_ROOT / subject / 'canonical'
+        canonical = eval_root / 'canonical'
         cloth_v, cloth_f = read_ply_mesh(canonical / 'cloth.ply')
         body_v, _ = read_ply_mesh(canonical / 'body.ply')
         cloth_t = torch.stack([
@@ -162,11 +170,13 @@ def main():
             torch.from_numpy(np.ascontiguousarray(cloth_v['z'])),
         ], 1).float().to(device)
         cloth_rgb, body_rgb = bake_colors(model, cloth_t, cloth_f)
-        print(f'[SCARF] {subject} cloth={cloth_rgb.shape} body={body_rgb.shape}')
+        print(f'[SCARF] {subject} take={take} cloth={cloth_rgb.shape} '
+              f'body={body_rgb.shape}')
 
         expected = cloth_v.shape[0] + body_v.shape[0]
-        for frame in args.frames:
-            mesh_path = EVAL_ROOT / subject / 'test' / args.take / 'mesh' / f'mesh-f{frame:05d}.ply'
+        for pose in poses:
+            frame = int(pose['frame'])
+            mesh_path = eval_root / 'test' / take / 'mesh' / f'mesh-f{frame:05d}.ply'
             vertex, faces = read_ply_mesh(mesh_path)
             if vertex.shape[0] != expected:
                 raise ValueError(
@@ -174,7 +184,7 @@ def main():
                     '(cloth + body).'
                 )
             colors = np.concatenate([cloth_rgb, body_rgb], axis=0)
-            out = out_root / subject / f'take10-f{frame:06d}' / 'surface.ply'
+            out = out_root / subject / pose['id'] / 'surface.ply'
             write_colored_ply(
                 out,
                 np.stack([vertex['x'], vertex['y'], vertex['z']], 1),

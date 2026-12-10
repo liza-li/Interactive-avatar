@@ -509,10 +509,199 @@ class ViewerPanel {
 }
 
 /* ------------------------------------------------------------------ */
+/* Canonical garment row                                               */
+/* ------------------------------------------------------------------ */
+
+function makeLabelSprite(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 80;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  const r = 18;
+  ctx.beginPath();
+  ctx.moveTo(r, 8);
+  ctx.lineTo(canvas.width - r, 8);
+  ctx.quadraticCurveTo(canvas.width - 8, 8, canvas.width - 8, 8 + r);
+  ctx.lineTo(canvas.width - 8, canvas.height - 8 - r);
+  ctx.quadraticCurveTo(canvas.width - 8, canvas.height - 8, canvas.width - r, canvas.height - 8);
+  ctx.lineTo(r, canvas.height - 8);
+  ctx.quadraticCurveTo(8, canvas.height - 8, 8, canvas.height - 8 - r);
+  ctx.lineTo(8, 8 + r);
+  ctx.quadraticCurveTo(8, 8, r, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2a3444';
+  ctx.font = '700 40px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const material = new THREE.SpriteMaterial({
+    map: texture, transparent: true, depthTest: false, depthWrite: false,
+    toneMapped: false,
+  });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(0.34, 0.106, 1);
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+class GarmentViewer {
+  constructor({ canvas, overlay }) {
+    this.canvas = canvas;
+    this.overlay = overlay;
+    this.orbit = new OrbitState();
+    this.orbit.yaw = 0.08;
+    this.orbit.pitch = 0.05;
+    this.orbit.target.set(0, 0.9, 0);
+    this.orbit.distance = 4.5;
+
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100);
+    this.renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, alpha: false, powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.setClearColor(0xf7f9fc, 1);
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0xf7f9fc);
+    this.root = new THREE.Group();
+    this.labels = new THREE.Group();
+    this.scene.add(this.root, this.labels);
+
+    this.controls = new OrbitController(canvas, this.orbit, () => {
+      this.orbit.applyTo(this.camera);
+    });
+    this.controls.camera = this.camera;
+
+    this.layout = null;
+    this.token = 0;
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(canvas.parentElement);
+    this.resize();
+    this.orbit.applyTo(this.camera);
+  }
+
+  resize() {
+    const parent = this.canvas.parentElement;
+    const width = Math.max(parent.clientWidth, 1);
+    const height = Math.max(parent.clientHeight, 1);
+    this.renderer.setSize(width, height, false);
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+    if (this.layout) this.frameRow();
+    else this.orbit.applyTo(this.camera);
+  }
+
+  frameRow() {
+    const { totalWidth, maxHeight } = this.layout;
+    const contentHeight = maxHeight + 0.30;  // room for the subject labels
+    const vFov = THREE.MathUtils.degToRad(FOV);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(this.camera.aspect, 0.2));
+    const distW = (totalWidth / 2) / Math.max(Math.tan(hFov / 2), 0.01);
+    const distH = (contentHeight / 2) / Math.tan(vFov / 2);
+    this.orbit.target.set(0, contentHeight * 0.52, 0);
+    this.orbit.distance = Math.max(distW, distH) * 1.6;
+    this.orbit.yaw = 0.08;
+    this.orbit.pitch = 0.05;
+    this.orbit.applyTo(this.camera);
+  }
+
+  clear() {
+    for (const child of this.root.children) {
+      child.geometry?.dispose();
+      child.material?.dispose();
+    }
+    this.root.clear();
+    for (const sprite of [...this.labels.children]) {
+      sprite.material?.map?.dispose();
+      sprite.material?.dispose();
+    }
+    this.labels.clear();
+    this.layout = null;
+  }
+
+  async load(entries) {
+    this.token += 1;
+    const token = this.token;
+    this.clear();
+    setOverlay({ overlay: this.overlay }, 'Loading canonical garments…');
+    const loaded = [];
+    try {
+      for (const entry of entries) {
+        const geometry = await plyLoader.loadAsync(urlFor(entry.path));
+        if (token !== this.token) {
+          geometry.dispose();
+          return;
+        }
+        geometry.computeVertexNormals();
+        const position = geometry.attributes.position;
+        const box = new THREE.Box3();
+        for (let i = 0; i < position.count; i += 1) {
+          box.expandByPoint(new THREE.Vector3().fromBufferAttribute(position, i));
+        }
+        const hasColor = Boolean(geometry.attributes.color);
+        const material = new THREE.MeshBasicMaterial({
+          color: hasColor ? 0xffffff : 0xb7c0cd,
+          vertexColors: hasColor,
+          side: THREE.DoubleSide,
+          toneMapped: false,
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.frustumCulled = false;
+        loaded.push({ entry, mesh, box });
+      }
+      if (token !== this.token) return;
+
+      const gap = 0.22;
+      let cursor = 0;
+      let maxHeight = 0;
+      for (const item of loaded) {
+        const size = item.box.getSize(new THREE.Vector3());
+        item.width = size.x;
+        item.height = size.y;
+        item.centerX = cursor + item.width / 2;
+        cursor += item.width + gap;
+        maxHeight = Math.max(maxHeight, item.height);
+      }
+      const totalWidth = Math.max(cursor - gap, 0.1);
+      for (const item of loaded) {
+        const center = item.box.getCenter(new THREE.Vector3());
+        item.mesh.position.set(
+          item.centerX - totalWidth / 2 - center.x,
+          -item.box.min.y,
+          -center.z,
+        );
+        this.root.add(item.mesh);
+        const sprite = makeLabelSprite(item.entry.label || item.entry.subject);
+        sprite.position.set(item.centerX - totalWidth / 2, item.height + 0.14, 0);
+        this.labels.add(sprite);
+      }
+      this.layout = { totalWidth, maxHeight };
+      this.frameRow();
+      hideOverlay({ overlay: this.overlay });
+    } catch (error) {
+      console.error('[garments] load failed', error);
+      setOverlay({ overlay: this.overlay }, 'Could not load the garment assets.', 'error');
+    }
+  }
+
+  render() {
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* App                                                                 */
 /* ------------------------------------------------------------------ */
 
 let panels = null;
+let garmentViewer = null;
 
 function makePanels() {
   panels = {
@@ -534,6 +723,11 @@ function makePanels() {
   panels.ours.onOrbit = (panel) => {
     if (state.syncCameras) panels.baseline.applyOrbitFrom(panel);
   };
+
+  garmentViewer = new GarmentViewer({
+    canvas: document.getElementById('canvas-garments'),
+    overlay: document.getElementById('overlay-garments'),
+  });
 }
 
 function methodById(id) {
@@ -557,6 +751,28 @@ function updateURL() {
   window.history.replaceState(null, '', next);
 }
 
+function subjectById(id) {
+  return state.manifest.subjects.find((s) => s.id === id) || null;
+}
+
+function posesForSubject(id) {
+  return subjectById(id)?.poses || [];
+}
+
+function populatePoseOptions() {
+  const poses = posesForSubject(state.subject);
+  els.pose.replaceChildren();
+  for (const pose of poses) {
+    const option = el('option', null, pose.label || pose.id);
+    option.value = pose.id;
+    els.pose.appendChild(option);
+  }
+  if (!poses.some((p) => p.id === state.pose)) {
+    state.pose = poses[0]?.id || null;
+  }
+  if (state.pose) els.pose.value = state.pose;
+}
+
 function populateSelectors() {
   const manifest = state.manifest;
   els.subject.replaceChildren();
@@ -565,34 +781,40 @@ function populateSelectors() {
     option.value = subject.id;
     els.subject.appendChild(option);
   }
-  els.pose.replaceChildren();
-  for (const pose of manifest.poses) {
-    const option = el('option', null, pose.label || pose.id);
-    option.value = pose.id;
-    els.pose.appendChild(option);
-  }
   els.method.replaceChildren();
   for (const method of baselineMethods()) {
     const option = el('option', null, method.name);
     option.value = method.id;
     els.method.appendChild(option);
   }
+
   state.subject = manifest.defaults?.subject || manifest.subjects[0].id;
-  state.pose = manifest.defaults?.pose || manifest.poses[0].id;
   state.baselineMethod = manifest.defaults?.baseline || baselineMethods()[0].id;
 
   // Shareable state: ?subject=00021&pose=take10-f000011&method=d3human
   const params = new URLSearchParams(window.location.search);
-  const subject = params.get('subject');
-  const pose = params.get('pose');
-  const method = params.get('method');
-  if (subject && manifest.subjects.some((s) => s.id === subject)) state.subject = subject;
-  if (pose && manifest.poses.some((p) => p.id === pose)) state.pose = pose;
-  if (method && baselineMethods().some((m) => m.id === method)) state.baselineMethod = method;
+  const urlSubject = params.get('subject');
+  const urlPose = params.get('pose');
+  const urlMethod = params.get('method');
+  if (urlSubject && manifest.subjects.some((s) => s.id === urlSubject)) {
+    state.subject = urlSubject;
+  }
+  if (urlMethod && baselineMethods().some((m) => m.id === urlMethod)) {
+    state.baselineMethod = urlMethod;
+  }
+  const poses = posesForSubject(state.subject);
+  const defaultPose = manifest.defaults?.pose;
+  if (urlPose && poses.some((p) => p.id === urlPose)) {
+    state.pose = urlPose;
+  } else if (defaultPose && poses.some((p) => p.id === defaultPose)) {
+    state.pose = defaultPose;
+  } else {
+    state.pose = poses[0]?.id || null;
+  }
 
   els.subject.value = state.subject;
-  els.pose.value = state.pose;
   els.method.value = state.baselineMethod;
+  populatePoseOptions();
   updateURL();
 }
 
@@ -654,7 +876,8 @@ function frameIfReady() {
     distance = radius / Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 1.02;
   }
 
-  const pose = state.manifest.poses.find((p) => p.id === state.pose);
+  const subject = subjectById(state.subject);
+  const pose = subject?.poses.find((p) => p.id === state.pose);
   const viewYaw = pose?.view?.yaw ?? Math.PI + 0.16;
   const viewPitch = pose?.view?.pitch ?? 0.04;
   for (const panel of [panels.baseline, panels.ours]) {
@@ -695,7 +918,12 @@ function applyMode() {
 
 function bindUI() {
   els.subject.addEventListener('change', () => {
+    const oldPoses = posesForSubject(state.subject);
+    const oldIndex = Math.max(0, oldPoses.findIndex((p) => p.id === state.pose));
     state.subject = els.subject.value;
+    const nextPoses = posesForSubject(state.subject);
+    state.pose = nextPoses[Math.min(oldIndex, nextPoses.length - 1)]?.id || null;
+    populatePoseOptions();
     updateURL();
     refresh();
   });
@@ -744,6 +972,7 @@ function animate() {
   }
   panels.baseline.render();
   panels.ours.render();
+  garmentViewer.render();
 }
 
 async function init() {
@@ -765,6 +994,7 @@ async function init() {
   populateSelectors();
   bindUI();
   refresh();
+  garmentViewer.load(state.manifest.garments);
   animate();
 }
 

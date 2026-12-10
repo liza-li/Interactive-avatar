@@ -84,6 +84,20 @@
         </div>
       </article>
     </div>
+
+    <article class="panel garment-panel">
+      <header class="panel-head garment-head">
+        <h2>Garments (360° Rotation)</h2>
+      </header>
+      <div class="stage garment-stage" id="stage-garments">
+        <canvas id="canvas-garments" aria-label="Canonical garments for six subjects"></canvas>
+        <div class="stage-overlay" id="overlay-garments" hidden>
+          <div class="spinner"></div>
+          <p class="overlay-text">Loading canonical garments…</p>
+        </div>
+        <div class="stage-hint">drag to rotate 360° · scroll to zoom</div>
+      </div>
+    </article>
   </main>
 
   <script type="module" src="assets/js/app.js"></script>

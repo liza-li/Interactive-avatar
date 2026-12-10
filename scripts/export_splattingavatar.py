@@ -11,6 +11,7 @@ Run with the `splatting` conda environment:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -157,33 +158,38 @@ def export_canonical(gs_model, frameset, out_dir: Path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--subjects', nargs='+', default=['00021', '00036'])
-    parser.add_argument('--frames', nargs='+', type=int, default=[11, 31])
-    parser.add_argument('--capture', default='Take10')
-    parser.add_argument('--out', default='staging/splattingavatar')
+    parser.add_argument('--subjects', nargs='+', default=None)
+    parser.add_argument('--out', default='/home/zlimk/projects/Interactive-avatar/staging/splattingavatar')
     parser.add_argument('--no-canonical', action='store_true')
     args = parser.parse_args()
 
+    cfg_path = Path(__file__).resolve().parent / 'subjects.json'
+    subjects = {s['id']: s for s in json.loads(cfg_path.read_text())['subjects']}
+    wanted = args.subjects or list(subjects)
     out_root = Path(args.out)
-    for subject in args.subjects:
-        model_dir = MODEL_RUNS[subject]
-        pc_dir = model_dir / 'point_cloud' / 'iteration_30000'
+
+    for subject in wanted:
+        cfg_subject = subjects[subject]
+        take = cfg_subject['take']
+        poses = cfg_subject['poses']
+        pc_dir = Path(cfg_subject['sa_model']) / 'point_cloud' / 'iteration_30000'
         config = build_config(subject)
         gs_model = SplattingAvatarModel(config.model, verbose=True).cuda()
         gs_model.load_ply(str(pc_dir / 'point_cloud.ply'))
         gs_model.load_from_embedding(str(pc_dir / 'embedding.json'))
         frameset = make_frameset_data(config.dataset, split='test')
-        print(f'[SplattingAvatar] subject={subject} test frames={len(frameset)}')
+        print(f'[SplattingAvatar] subject={subject} take={take} '
+              f'poses={[p["id"] for p in poses]} test frames={len(frameset)}')
 
         if not args.no_canonical:
             n = export_canonical(gs_model, frameset, out_root / subject / 'canonical')
             print(f'[SplattingAvatar] {subject} canonical: {n} Gaussians')
-        for frame in args.frames:
+        for pose in poses:
             n = export_posed(
-                gs_model, frameset, args.capture, frame,
-                out_root / subject / f'take10-f{frame:06d}',
+                gs_model, frameset, take, pose['frame'],
+                out_root / subject / pose['id'],
             )
-            print(f'[SplattingAvatar] {subject} frame {frame}: {n} Gaussians')
+            print(f'[SplattingAvatar] {subject} {pose["id"]}: {n} Gaussians')
 
         del gs_model
         torch.cuda.empty_cache()

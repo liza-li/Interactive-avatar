@@ -1,7 +1,6 @@
 {
-  "version": 1,
-  "generated": "2026-12-09",
-  "contactSheet": "assets/data/contact-sheet.jpg",
+  "version": 2,
+  "generated": "2026-12-10",
   "defaults": {
     "subject": "00021",
     "pose": "take10-f000011",
@@ -9,36 +8,172 @@
   },
   "subjects": [
     {
+      "id": "00016",
+      "label": "Subject 00016",
+      "gender": "male",
+      "poses": [
+        {
+          "id": "take7-f000011",
+          "label": "Take 7 \u00b7 frame 11",
+          "take": "Take7",
+          "frame": 11,
+          "view": {
+            "yaw": -0.645,
+            "pitch": 0.1961
+          }
+        },
+        {
+          "id": "take7-f000017",
+          "label": "Take 7 \u00b7 frame 17",
+          "take": "Take7",
+          "frame": 17,
+          "view": {
+            "yaw": -1.0405,
+            "pitch": 0.1997
+          }
+        }
+      ]
+    },
+    {
+      "id": "00017",
+      "label": "Subject 00017",
+      "gender": "male",
+      "poses": [
+        {
+          "id": "take10-f000011",
+          "label": "Take 10 \u00b7 frame 11",
+          "take": "Take10",
+          "frame": 11,
+          "view": {
+            "yaw": -0.6453,
+            "pitch": 0.2101
+          }
+        },
+        {
+          "id": "take10-f000021",
+          "label": "Take 10 \u00b7 frame 21",
+          "take": "Take10",
+          "frame": 21,
+          "view": {
+            "yaw": -1.3003,
+            "pitch": 0.21
+          }
+        }
+      ]
+    },
+    {
       "id": "00021",
-      "label": "Subject 00021"
+      "label": "Subject 00021",
+      "gender": "female",
+      "poses": [
+        {
+          "id": "take10-f000011",
+          "label": "Take 10 \u00b7 frame 11",
+          "take": "Take10",
+          "frame": 11,
+          "view": {
+            "yaw": -0.6626,
+            "pitch": 0.2021
+          }
+        },
+        {
+          "id": "take10-f000031",
+          "label": "Take 10 \u00b7 frame 31",
+          "take": "Take10",
+          "frame": 31,
+          "view": {
+            "yaw": -1.9142,
+            "pitch": 0.1879
+          }
+        }
+      ]
+    },
+    {
+      "id": "00035",
+      "label": "Subject 00035",
+      "gender": "male",
+      "poses": [
+        {
+          "id": "take10-f000011",
+          "label": "Take 10 \u00b7 frame 11",
+          "take": "Take10",
+          "frame": 11,
+          "view": {
+            "yaw": -0.6661,
+            "pitch": 0.195
+          }
+        },
+        {
+          "id": "take10-f000031",
+          "label": "Take 10 \u00b7 frame 31",
+          "take": "Take10",
+          "frame": 31,
+          "view": {
+            "yaw": -1.9479,
+            "pitch": 0.1886
+          }
+        }
+      ]
     },
     {
       "id": "00036",
-      "label": "Subject 00036"
-    }
-  ],
-  "poses": [
-    {
-      "id": "take10-f000011",
-      "label": "Take 10 \u00b7 frame 11",
-      "view": {
-        "yaw": -0.6554,
-        "pitch": 0.1388
-      }
+      "label": "Subject 00036",
+      "gender": "female",
+      "poses": [
+        {
+          "id": "take10-f000011",
+          "label": "Take 10 \u00b7 frame 11",
+          "take": "Take10",
+          "frame": 11,
+          "view": {
+            "yaw": -0.6507,
+            "pitch": 0.2043
+          }
+        },
+        {
+          "id": "take10-f000031",
+          "label": "Take 10 \u00b7 frame 31",
+          "take": "Take10",
+          "frame": 31,
+          "view": {
+            "yaw": -1.9213,
+            "pitch": 0.2093
+          }
+        }
+      ]
     },
     {
-      "id": "take10-f000031",
-      "label": "Take 10 \u00b7 frame 31",
-      "view": {
-        "yaw": -1.9234,
-        "pitch": 0.1274
-      }
+      "id": "00086",
+      "label": "Subject 00086",
+      "gender": "female",
+      "poses": [
+        {
+          "id": "take3-f000066",
+          "label": "Take 3 \u00b7 frame 66",
+          "take": "Take3",
+          "frame": 66,
+          "view": {
+            "yaw": 2.1329,
+            "pitch": 0.1836
+          }
+        },
+        {
+          "id": "take3-f000090",
+          "label": "Take 3 \u00b7 frame 90",
+          "take": "Take3",
+          "frame": 90,
+          "view": {
+            "yaw": 0.6792,
+            "pitch": 0.1803
+          }
+        }
+      ]
     }
   ],
   "methods": [
     {
       "id": "lesa",
-      "name": "LESA",
+      "name": "ELSA",
       "ours": true,
       "color": "#0b8f6a",
       "appearanceKind": "mesh",
@@ -46,13 +181,12 @@
       "badge": "Native",
       "representationLabel": "Base + garment mesh",
       "representationNote": "Explicit body and garment surfaces with learned per-vertex colour and pose-dependent deformation.",
-      "provenanceNote": "Native LESA output: layered base and garment surfaces, per-vertex colour.",
+      "provenanceNote": "Native ELSA output: layered base and garment surfaces, per-vertex colour.",
       "assets": {
         "00021": {
           "take10-f000011": {
             "surface": "assets/data/lesa/00021/take10-f000011/surface.ply",
             "provenance": "native",
-            "note": "Native LESA posed surfaces at Take 10 frame 11, vertex-coloured.",
             "bbox": [
               -0.5276,
               0.2697,
@@ -65,7 +199,6 @@
           "take10-f000031": {
             "surface": "assets/data/lesa/00021/take10-f000031/surface.ply",
             "provenance": "native",
-            "note": "Native LESA posed surfaces at Take 10 frame 31, vertex-coloured.",
             "bbox": [
               -0.2018,
               0.271,
@@ -80,7 +213,6 @@
           "take10-f000011": {
             "surface": "assets/data/lesa/00036/take10-f000011/surface.ply",
             "provenance": "native",
-            "note": "Native LESA posed surfaces at Take 10 frame 11, vertex-coloured.",
             "bbox": [
               -0.2754,
               0.268,
@@ -93,7 +225,6 @@
           "take10-f000031": {
             "surface": "assets/data/lesa/00036/take10-f000031/surface.ply",
             "provenance": "native",
-            "note": "Native LESA posed surfaces at Take 10 frame 31, vertex-coloured.",
             "bbox": [
               -0.3354,
               0.2648,
@@ -101,6 +232,110 @@
               0.2206,
               1.973,
               0.1224
+            ]
+          }
+        },
+        "00016": {
+          "take7-f000011": {
+            "surface": "assets/data/lesa/00016/take7-f000011/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5567,
+              0.2705,
+              -0.1986,
+              0.3313,
+              2.0614,
+              0.3308
+            ]
+          },
+          "take7-f000017": {
+            "surface": "assets/data/lesa/00016/take7-f000017/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3686,
+              0.2713,
+              -0.1841,
+              0.2782,
+              2.006,
+              0.3868
+            ]
+          }
+        },
+        "00017": {
+          "take10-f000011": {
+            "surface": "assets/data/lesa/00017/take10-f000011/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.488,
+              0.2718,
+              -0.3064,
+              0.324,
+              2.0619,
+              0.2922
+            ]
+          },
+          "take10-f000021": {
+            "surface": "assets/data/lesa/00017/take10-f000021/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5875,
+              0.2647,
+              -0.4372,
+              0.2838,
+              2.0506,
+              0.4929
+            ]
+          }
+        },
+        "00035": {
+          "take10-f000011": {
+            "surface": "assets/data/lesa/00035/take10-f000011/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1841,
+              0.2703,
+              -0.2684,
+              0.3921,
+              2.1256,
+              0.1186
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/lesa/00035/take10-f000031/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1357,
+              0.2744,
+              -0.2779,
+              0.575,
+              2.0663,
+              0.5264
+            ]
+          }
+        },
+        "00086": {
+          "take3-f000066": {
+            "surface": "assets/data/lesa/00086/take3-f000066/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3696,
+              0.2722,
+              -0.2785,
+              0.2219,
+              1.92,
+              0.3368
+            ]
+          },
+          "take3-f000090": {
+            "surface": "assets/data/lesa/00086/take3-f000090/surface.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3858,
+              0.2729,
+              -0.2899,
+              0.144,
+              1.9199,
+              0.3425
             ]
           }
         }
@@ -166,6 +401,110 @@
               0.2215,
               1.9785,
               0.1262
+            ]
+          }
+        },
+        "00016": {
+          "take7-f000011": {
+            "surface": "assets/data/d3human/00016/take7-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5532,
+              0.2544,
+              -0.2009,
+              0.3275,
+              2.0615,
+              0.3205
+            ]
+          },
+          "take7-f000017": {
+            "surface": "assets/data/d3human/00016/take7-f000017/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.3661,
+              0.2587,
+              -0.1766,
+              0.2756,
+              2.0071,
+              0.4013
+            ]
+          }
+        },
+        "00017": {
+          "take10-f000011": {
+            "surface": "assets/data/d3human/00017/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.4539,
+              0.2616,
+              -0.4041,
+              0.41,
+              2.0799,
+              0.2797
+            ]
+          },
+          "take10-f000021": {
+            "surface": "assets/data/d3human/00017/take10-f000021/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5861,
+              0.2634,
+              -0.4375,
+              0.5286,
+              2.0882,
+              0.4784
+            ]
+          }
+        },
+        "00035": {
+          "take10-f000011": {
+            "surface": "assets/data/d3human/00035/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.4267,
+              0.2556,
+              -0.3988,
+              0.6988,
+              2.1273,
+              0.5041
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/d3human/00035/take10-f000031/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.4261,
+              0.2626,
+              -0.3086,
+              0.9248,
+              2.0928,
+              0.6761
+            ]
+          }
+        },
+        "00086": {
+          "take3-f000066": {
+            "surface": "assets/data/d3human/00086/take3-f000066/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5789,
+              0.1473,
+              -0.3886,
+              0.1926,
+              1.9191,
+              0.5256
+            ]
+          },
+          "take3-f000090": {
+            "surface": "assets/data/d3human/00086/take3-f000090/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5879,
+              0.1482,
+              -0.4064,
+              0.1395,
+              1.9181,
+              0.5457
             ]
           }
         }
@@ -237,6 +576,118 @@
               0.1075
             ]
           }
+        },
+        "00016": {
+          "take7-f000011": {
+            "splats": "assets/data/exavatar/00016/take7-f000011/splats.ply",
+            "geometry": "assets/data/exavatar/00016/take7-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.553,
+              0.2789,
+              -0.1941,
+              0.3242,
+              2.0587,
+              0.3257
+            ]
+          },
+          "take7-f000017": {
+            "splats": "assets/data/exavatar/00016/take7-f000017/splats.ply",
+            "geometry": "assets/data/exavatar/00016/take7-f000017/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3598,
+              0.2778,
+              -0.1719,
+              0.2752,
+              2.0043,
+              0.3792
+            ]
+          }
+        },
+        "00017": {
+          "take10-f000011": {
+            "splats": "assets/data/exavatar/00017/take10-f000011/splats.ply",
+            "geometry": "assets/data/exavatar/00017/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.4822,
+              0.2793,
+              -0.2981,
+              0.317,
+              2.0596,
+              0.2876
+            ]
+          },
+          "take10-f000021": {
+            "splats": "assets/data/exavatar/00017/take10-f000021/splats.ply",
+            "geometry": "assets/data/exavatar/00017/take10-f000021/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5797,
+              0.267,
+              -0.4283,
+              0.2742,
+              2.0502,
+              0.4873
+            ]
+          }
+        },
+        "00035": {
+          "take10-f000011": {
+            "splats": "assets/data/exavatar/00035/take10-f000011/splats.ply",
+            "geometry": "assets/data/exavatar/00035/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1773,
+              0.2828,
+              -0.2584,
+              0.3865,
+              2.1224,
+              0.113
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/exavatar/00035/take10-f000031/splats.ply",
+            "geometry": "assets/data/exavatar/00035/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1352,
+              0.2807,
+              -0.2627,
+              0.5709,
+              2.0651,
+              0.5212
+            ]
+          }
+        },
+        "00086": {
+          "take3-f000066": {
+            "splats": "assets/data/exavatar/00086/take3-f000066/splats.ply",
+            "geometry": "assets/data/exavatar/00086/take3-f000066/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3588,
+              0.1605,
+              -0.3506,
+              0.2247,
+              1.9205,
+              0.3415
+            ]
+          },
+          "take3-f000090": {
+            "splats": "assets/data/exavatar/00086/take3-f000090/splats.ply",
+            "geometry": "assets/data/exavatar/00086/take3-f000090/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3723,
+              0.1599,
+              -0.3282,
+              0.1775,
+              1.9171,
+              0.3466
+            ]
+          }
         }
       }
     },
@@ -304,6 +755,118 @@
               0.2114,
               1.9594,
               0.1127
+            ]
+          }
+        },
+        "00016": {
+          "take7-f000011": {
+            "splats": "assets/data/splattingavatar/00016/take7-f000011/splats.ply",
+            "geometry": "assets/data/splattingavatar/00016/take7-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5513,
+              0.2903,
+              -0.1912,
+              0.3249,
+              2.0501,
+              0.325
+            ]
+          },
+          "take7-f000017": {
+            "splats": "assets/data/splattingavatar/00016/take7-f000017/splats.ply",
+            "geometry": "assets/data/splattingavatar/00016/take7-f000017/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3598,
+              0.2811,
+              -0.1751,
+              0.2695,
+              1.9949,
+              0.3788
+            ]
+          }
+        },
+        "00017": {
+          "take10-f000011": {
+            "splats": "assets/data/splattingavatar/00017/take10-f000011/splats.ply",
+            "geometry": "assets/data/splattingavatar/00017/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.4828,
+              0.2882,
+              -0.2939,
+              0.3199,
+              2.0538,
+              0.2865
+            ]
+          },
+          "take10-f000021": {
+            "splats": "assets/data/splattingavatar/00017/take10-f000021/splats.ply",
+            "geometry": "assets/data/splattingavatar/00017/take10-f000021/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5824,
+              0.2811,
+              -0.431,
+              0.2712,
+              2.0394,
+              0.4875
+            ]
+          }
+        },
+        "00035": {
+          "take10-f000011": {
+            "splats": "assets/data/splattingavatar/00035/take10-f000011/splats.ply",
+            "geometry": "assets/data/splattingavatar/00035/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1722,
+              0.2902,
+              -0.2501,
+              0.3864,
+              2.1132,
+              0.1114
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/splattingavatar/00035/take10-f000031/splats.ply",
+            "geometry": "assets/data/splattingavatar/00035/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1245,
+              0.2906,
+              -0.2671,
+              0.57,
+              2.0497,
+              0.5216
+            ]
+          }
+        },
+        "00086": {
+          "take3-f000066": {
+            "splats": "assets/data/splattingavatar/00086/take3-f000066/splats.ply",
+            "geometry": "assets/data/splattingavatar/00086/take3-f000066/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3604,
+              0.2909,
+              -0.2715,
+              0.2164,
+              1.9081,
+              0.3265
+            ]
+          },
+          "take3-f000090": {
+            "splats": "assets/data/splattingavatar/00086/take3-f000090/splats.ply",
+            "geometry": "assets/data/splattingavatar/00086/take3-f000090/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3764,
+              0.2912,
+              -0.2851,
+              0.1377,
+              1.9086,
+              0.3296
             ]
           }
         }
@@ -375,6 +938,118 @@
               0.0963
             ]
           }
+        },
+        "00016": {
+          "take7-f000011": {
+            "splats": "assets/data/ihuman/00016/take7-f000011/splats.ply",
+            "geometry": "assets/data/ihuman/00016/take7-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5376,
+              0.2483,
+              -0.1979,
+              0.3288,
+              2.0535,
+              0.3184
+            ]
+          },
+          "take7-f000017": {
+            "splats": "assets/data/ihuman/00016/take7-f000017/splats.ply",
+            "geometry": "assets/data/ihuman/00016/take7-f000017/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.3874,
+              0.248,
+              -0.1699,
+              0.2892,
+              1.9975,
+              0.391
+            ]
+          }
+        },
+        "00017": {
+          "take10-f000011": {
+            "splats": "assets/data/ihuman/00017/take10-f000011/splats.ply",
+            "geometry": "assets/data/ihuman/00017/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.4889,
+              0.282,
+              -0.3076,
+              0.3115,
+              2.0579,
+              0.2708
+            ]
+          },
+          "take10-f000021": {
+            "splats": "assets/data/ihuman/00017/take10-f000021/splats.ply",
+            "geometry": "assets/data/ihuman/00017/take10-f000021/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.5755,
+              0.2711,
+              -0.4231,
+              0.2891,
+              2.0485,
+              0.4661
+            ]
+          }
+        },
+        "00035": {
+          "take10-f000011": {
+            "splats": "assets/data/ihuman/00035/take10-f000011/splats.ply",
+            "geometry": "assets/data/ihuman/00035/take10-f000011/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1833,
+              0.2544,
+              -0.2593,
+              0.3911,
+              2.1118,
+              0.1147
+            ]
+          },
+          "take10-f000031": {
+            "splats": "assets/data/ihuman/00035/take10-f000031/splats.ply",
+            "geometry": "assets/data/ihuman/00035/take10-f000031/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.1245,
+              0.2637,
+              -0.275,
+              0.5699,
+              2.0492,
+              0.5169
+            ]
+          }
+        },
+        "00086": {
+          "take3-f000066": {
+            "splats": "assets/data/ihuman/00086/take3-f000066/splats.ply",
+            "geometry": "assets/data/ihuman/00086/take3-f000066/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.4274,
+              0.2332,
+              -0.3176,
+              0.2998,
+              1.9369,
+              0.4515
+            ]
+          },
+          "take3-f000090": {
+            "splats": "assets/data/ihuman/00086/take3-f000090/splats.ply",
+            "geometry": "assets/data/ihuman/00086/take3-f000090/geometry.ply",
+            "provenance": "native",
+            "bbox": [
+              -0.431,
+              0.234,
+              -0.3779,
+              0.227,
+              1.9326,
+              0.4524
+            ]
+          }
         }
       }
     },
@@ -440,8 +1115,198 @@
               0.1317
             ]
           }
+        },
+        "00016": {
+          "take7-f000011": {
+            "surface": "assets/data/scarf/00016/take7-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5604,
+              0.2697,
+              -0.1984,
+              0.3322,
+              2.0661,
+              0.3321
+            ]
+          },
+          "take7-f000017": {
+            "surface": "assets/data/scarf/00016/take7-f000017/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.3672,
+              0.2631,
+              -0.1828,
+              0.2761,
+              2.0122,
+              0.3879
+            ]
+          }
+        },
+        "00017": {
+          "take10-f000011": {
+            "surface": "assets/data/scarf/00017/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.4877,
+              0.2845,
+              -0.3139,
+              0.3281,
+              2.0643,
+              0.2907
+            ]
+          },
+          "take10-f000021": {
+            "surface": "assets/data/scarf/00017/take10-f000021/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.5879,
+              0.2694,
+              -0.4419,
+              0.2924,
+              2.0533,
+              0.4928
+            ]
+          }
+        },
+        "00035": {
+          "take10-f000011": {
+            "surface": "assets/data/scarf/00035/take10-f000011/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.1787,
+              0.2805,
+              -0.2554,
+              0.3908,
+              2.1309,
+              0.1105
+            ]
+          },
+          "take10-f000031": {
+            "surface": "assets/data/scarf/00035/take10-f000031/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.1211,
+              0.284,
+              -0.2781,
+              0.5632,
+              2.0729,
+              0.5105
+            ]
+          }
+        },
+        "00086": {
+          "take3-f000066": {
+            "surface": "assets/data/scarf/00086/take3-f000066/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.375,
+              0.2759,
+              -0.3126,
+              0.2523,
+              1.9284,
+              0.3383
+            ]
+          },
+          "take3-f000090": {
+            "surface": "assets/data/scarf/00086/take3-f000090/surface.ply",
+            "provenance": "derived",
+            "bbox": [
+              -0.3781,
+              0.2756,
+              -0.311,
+              0.1668,
+              1.9241,
+              0.343
+            ]
+          }
         }
       }
+    }
+  ],
+  "garments": [
+    {
+      "subject": "00016",
+      "label": "00016",
+      "gender": "male",
+      "path": "assets/data/garments/00016.ply",
+      "bbox": [
+        -0.3591,
+        -1.3213,
+        -0.1564,
+        0.423,
+        0.1781,
+        0.1527
+      ]
+    },
+    {
+      "subject": "00017",
+      "label": "00017",
+      "gender": "male",
+      "path": "assets/data/garments/00017.ply",
+      "bbox": [
+        -0.3686,
+        -1.326,
+        -0.172,
+        0.3629,
+        0.1704,
+        0.1877
+      ]
+    },
+    {
+      "subject": "00021",
+      "label": "00021",
+      "gender": "female",
+      "path": "assets/data/garments/00021.ply",
+      "bbox": [
+        -0.2641,
+        -1.1883,
+        -0.138,
+        0.2683,
+        0.1536,
+        0.1226
+      ]
+    },
+    {
+      "subject": "00035",
+      "label": "00035",
+      "gender": "male",
+      "path": "assets/data/garments/00035.ply",
+      "bbox": [
+        -0.7468,
+        -1.379,
+        -0.1519,
+        0.7526,
+        0.1822,
+        0.1389
+      ]
+    },
+    {
+      "subject": "00036",
+      "label": "00036",
+      "gender": "female",
+      "path": "assets/data/garments/00036.ply",
+      "bbox": [
+        -0.6936,
+        -1.1835,
+        -0.1593,
+        0.6702,
+        0.1586,
+        0.1656
+      ]
+    },
+    {
+      "subject": "00086",
+      "label": "00086",
+      "gender": "female",
+      "path": "assets/data/garments/00086.ply",
+      "bbox": [
+        -0.3022,
+        -1.2076,
+        -0.1416,
+        0.2787,
+        0.1494,
+        0.1491
+      ]
     }
   ]
 }

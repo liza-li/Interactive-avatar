@@ -6,13 +6,13 @@ each method actually produces, what was exported, and what had to be derived.
 
 ## Comparison protocol
 
-- **Subjects:** XHuman `00021` and `00036` (both female), chosen because all six
-  methods have trained checkpoints and healthy results for them.
-- **Poses:** XHuman test take `Take10`, frames **11** and **31**. Every method
-  was evaluated on these exact test frames. These two frames were chosen from
-  the test sequence because both subjects face the camera and the poses are
-  expressive; frames later in the take turn one or both subjects away from the
-  camera.
+- **Subjects:** the six paper subjects `00016`, `00017`, `00021`, `00035`,
+  `00036`, `00086` (3 male + 3 female). All six have checkpoints for every method.
+- **Poses:** two subject-specific test frames, chosen from each subject's test
+  take to face the camera:
+  `00016` Take7 11/17, `00017` Take10 11/21, `00021` Take10 11/31,
+  `00035` Take10 11/31, `00036` Take10 11/31, `00086` Take3 66/90.
+  Every method is evaluated on the same subject/frame.
 - **World frame:** XHuman world coordinates — metres, +Y up, origin on the floor
   near the root. Verified by comparing posed meshes from LESA, D3Human, iHuman,
   ExAvatar and SCARF at a reference frame (48): bounding boxes agree to a few centimetres, and
@@ -180,6 +180,16 @@ degenerate faces, duplicate vertices, small debris components, and some
 cloth/body interpenetration at openings. The baked colour is a direct field
 sample, not the volumetric integral, so shading cues differ from the official
 NeRF render.
+
+## Canonical garment row
+
+The lower viewer shows the six canonical ELSA garment surfaces, without bodies.
+Each asset is `eval/iter_030000/garment_canonical.ply`: the learned connected
+garment geometry and per-vertex colour, with no LBS, target pose or pose-dependent
+deformation applied. The six meshes are laid out along x in one scene, grounded
+at y = 0 and preserving their relative metric sizes (no per-subject scaling).
+Subject labels are canvas sprites; the shared orbit camera provides the 360°
+inspection.
 
 **Why not animation or video?** A per-frame mesh sequence (150 × 5.95 MB) or a
 skinned glTF would be heavier and still derived. The page uses two posed frames

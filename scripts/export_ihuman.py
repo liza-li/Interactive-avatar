@@ -17,6 +17,7 @@ Run with the `ihuman` conda environment:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from pathlib import Path
@@ -70,50 +71,65 @@ def write_splat_ply(path: Path, verts, opacity, scales, rotations, shs):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--subject', required=True)
-    parser.add_argument('--checkpoint', required=True)
-    parser.add_argument('--frames', nargs='+', type=int, default=[11, 31])
-    parser.add_argument('--out', default='staging/ihuman')
+    parser.add_argument('--subjects', nargs='+', default=None)
+    parser.add_argument('--out', default='/home/zlimk/projects/Interactive-avatar/staging/ihuman')
     args = parser.parse_args()
 
-    with initialize_config_dir(config_dir=str(REPO / 'confs'), version_base='1.1'):
-        opt = compose(config_name='xhuman_fine', overrides=[f'dataset=xhuman/{args.subject}'])
-
-    datamodule = instantiate(opt.dataset, train=False)
-    model = NeRFModel.load_from_checkpoint(checkpoint_path=str(args.checkpoint), opt=opt)
-    model = model.cuda().eval()
-
-    loader = datamodule.test_dataloader()
-    if isinstance(loader, (list, tuple)):
-        loader = loader[0]
-    wanted = set(args.frames)
-    found = set()
-    device = torch.device('cuda:0')
+    cfg_path = Path(__file__).resolve().parent / 'subjects.json'
+    subjects = {s['id']: s for s in json.loads(cfg_path.read_text())['subjects']}
+    wanted_subjects = args.subjects or list(subjects)
     out_root = Path(args.out)
+    device = torch.device('cuda:0')
 
-    for batch_idx, batch in enumerate(loader):
-        batch = model.transfer_batch_to_device(batch, device, 0)
-        metadata = model._test_item_metadata(batch, batch_idx)
-        frame_id = int(metadata['frame_id'])
-        if metadata.get('take') != 'Take10' or frame_id not in wanted:
-            continue
-        with torch.no_grad():
-            verts, opacity, scales, rotations, shs, _, verts_posed, _ = model.model(
-                time=batch['time'], is_use_ao=True, **batch['model_param'],
-            )
-        root = out_root / args.subject / f'take10-f{frame_id:06d}'
-        n = write_splat_ply(root / 'splats.ply', verts, opacity, scales, rotations, shs)
-        faces = model.model.faces[0] if model.model.faces.ndim == 3 else model.model.faces
-        model._write_mesh_ply(
-            root / 'geometry.ply', verts_posed, faces,
-            vertex_colors=model._get_test_vertex_colors(),
+    for subject in wanted_subjects:
+        cfg_subject = subjects[subject]
+        take = cfg_subject['take']
+        poses = cfg_subject['poses']
+        wanted = {int(p['frame']): p['id'] for p in poses}
+
+        with initialize_config_dir(config_dir=str(REPO / 'confs'), version_base='1.1'):
+            opt = compose(config_name='xhuman_fine',
+                          overrides=[f'dataset=xhuman/{subject}'])
+
+        datamodule = instantiate(opt.dataset, train=False)
+        model = NeRFModel.load_from_checkpoint(
+            checkpoint_path=str(cfg_subject['ih_checkpoint']), opt=opt,
         )
-        print(f'[iHuman] {args.subject} frame {frame_id}: {n} Gaussians -> {root}')
-        found.add(frame_id)
-        if found == wanted:
-            break
-    if found != wanted:
-        raise RuntimeError(f'Missing frames: {sorted(wanted - found)}')
+        model = model.cuda().eval()
+
+        loader = datamodule.test_dataloader()
+        if isinstance(loader, (list, tuple)):
+            loader = loader[0]
+        found = set()
+        print(f'[iHuman] subject={subject} take={take} '
+              f'poses={[p["id"] for p in poses]}')
+
+        for batch_idx, batch in enumerate(loader):
+            batch = model.transfer_batch_to_device(batch, device, 0)
+            metadata = model._test_item_metadata(batch, batch_idx)
+            frame_id = int(metadata['frame_id'])
+            if metadata.get('take') != take or frame_id not in wanted:
+                continue
+            with torch.no_grad():
+                verts, opacity, scales, rotations, shs, _, verts_posed, _ = model.model(
+                    time=batch['time'], is_use_ao=True, **batch['model_param'],
+                )
+            root = out_root / subject / wanted[frame_id]
+            n = write_splat_ply(root / 'splats.ply', verts, opacity, scales,
+                                rotations, shs)
+            faces = model.model.faces[0] if model.model.faces.ndim == 3 else model.model.faces
+            model._write_mesh_ply(
+                root / 'geometry.ply', verts_posed, faces,
+                vertex_colors=model._get_test_vertex_colors(),
+            )
+            print(f'[iHuman] {subject} {wanted[frame_id]}: {n} Gaussians -> {root}')
+            found.add(frame_id)
+            if found == set(wanted):
+                break
+        if found != set(wanted):
+            raise RuntimeError(f'{subject}: missing frames {sorted(set(wanted) - found)}')
+        del model, datamodule
+        torch.cuda.empty_cache()
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ Run with the `exavatar` conda environment:
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import os.path as osp
 import sys
@@ -142,18 +143,23 @@ def export_one(tester, smplx_param, out_dir: Path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--subjects', nargs='+', default=['00021', '00036'])
-    parser.add_argument('--frames', nargs='+', type=int, default=[11, 31])
-    parser.add_argument('--capture', default='Take10')
+    parser.add_argument('--subjects', nargs='+', default=None)
     parser.add_argument('--epoch', default='24')
-    parser.add_argument('--out', default='staging/exavatar')
+    parser.add_argument('--out', default='/home/zlimk/projects/Interactive-avatar/staging/exavatar')
     parser.add_argument('--no-canonical', action='store_true')
     args = parser.parse_args()
 
+    cfg_path = Path(__file__).resolve().parent / 'subjects.json'
+    subjects = {s['id']: s for s in json.loads(cfg_path.read_text())['subjects']}
+    wanted = args.subjects or list(subjects)
     out_root = Path(args.out)
     base_model_dir = cfg.model_dir
     base_result_dir = cfg.result_dir
-    for subject in args.subjects:
+
+    for subject in wanted:
+        cfg_subject = subjects[subject]
+        take = cfg_subject['take']
+        poses = cfg_subject['poses']
         # cfg.set_args() appends the subject to model_dir/result_dir; restore the
         # roots before each subject so a multi-subject run does not nest them.
         cfg.model_dir = base_model_dir
@@ -162,20 +168,18 @@ def main():
         tester = Tester(args.epoch)
         tester._make_batch_generator()
         tester._make_model()
-        print(f'[ExAvatar] subject={subject}'
-              f' frames={tester.testset.frame_idx_list[:2]}...')
+        print(f'[ExAvatar] subject={subject} take={take} '
+              f'poses={[p["id"] for p in poses]}')
 
         if not args.no_canonical:
-            smplx_param = canonical_pose(tester, args.capture, args.frames[0])
+            smplx_param = canonical_pose(tester, take, poses[0]['frame'])
             n = export_one(tester, smplx_param, out_root / subject / 'canonical')
             print(f'[ExAvatar] {subject} canonical: {n} Gaussians')
 
-        for frame in args.frames:
-            smplx_param = pose_dict(tester, args.capture, frame)
-            n = export_one(
-                tester, smplx_param, out_root / subject / f'take10-f{frame:06d}',
-            )
-            print(f'[ExAvatar] {subject} frame {frame}: {n} Gaussians')
+        for pose in poses:
+            smplx_param = pose_dict(tester, take, pose['frame'])
+            n = export_one(tester, smplx_param, out_root / subject / pose['id'])
+            print(f'[ExAvatar] {subject} {pose["id"]}: {n} Gaussians')
 
         del tester
         torch.cuda.empty_cache()

@@ -233,81 +233,147 @@ def write_mesh_ply(path: Path, ply):
         fdata.tofile(f)
 
 
-def find_lesa_surface(staging: Path, subject: str, pose: str):
+def find_lesa_surface(staging: Path, subject: str, take: str, frame: int):
     """LESA layers are written under test/<Take>/layers/mesh/mesh-fXXXXXX/."""
-    if pose == 'canonical':
-        return None
-    frame = int(pose.split('f')[-1])
     path = (
-        staging / 'lesa' / subject / 'test' / 'Take10'
+        staging / 'lesa' / subject / 'test' / take
         / 'layers' / 'mesh' / f'mesh-f{frame:06d}' / 'human_posed.ply'
     )
     return path if path.exists() else None
+
+
+def union_bbox(entries) -> list[float] | None:
+    boxes = [e.get('bbox') for e in entries if e and e.get('bbox')]
+    if not boxes:
+        return None
+    arr = np.asarray(boxes, dtype=np.float64)
+    return [float(arr[:, 0].min()), float(arr[:, 1].min()), float(arr[:, 2].min()),
+            float(arr[:, 3].max()), float(arr[:, 4].max()), float(arr[:, 5].max())]
+
+
+def compute_view(subject: dict, pose: dict, bbox: list[float] | None):
+    """Capture-camera yaw/pitch for a subject/frame, relative to the asset centre."""
+    if bbox is None:
+        return None
+    root = Path('/home/zlimk/projects/datasets/XHuman') / subject['id']
+    take = subject.get('take', pose.get('take'))
+    image_dir = root / 'test' / take / 'render' / 'image'
+    cam_path = root / 'test' / take / 'render' / 'cameras.npz'
+    if not image_dir.is_dir() or not cam_path.is_file():
+        return None
+    frames = sorted(int(p.stem.split('_')[-1]) for p in image_dir.glob('color_*.png'))
+    frame = int(pose['frame'])
+    if frame not in frames:
+        return None
+    idx = frames.index(frame)
+    cam = np.load(cam_path)
+    ext = cam['extrinsic']
+    if ext.ndim == 3:
+        ext = ext[idx]
+    R = ext[:3, :3].astype(np.float64)
+    t = ext[:3, 3].astype(np.float64)
+    center = -R.T @ t
+    target = np.array([(bbox[0] + bbox[3]) / 2,
+                       (bbox[1] + bbox[4]) / 2,
+                       (bbox[2] + bbox[5]) / 2])
+    d = center - target
+    yaw = float(np.arctan2(d[0], d[2]))
+    pitch = float(np.arctan2(d[1], float(np.hypot(d[0], d[2]))))
+    return {'yaw': round(yaw, 4), 'pitch': round(pitch, 4)}
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--staging', default=str(REPO / 'staging'))
     parser.add_argument('--max-gaussians', type=int, default=90000)
-    parser.add_argument('--lesa-canonical-root', default='/project/cafilab/lize/output/xhuman/lesa')
     args = parser.parse_args()
 
     staging = Path(args.staging)
     manifest = json.loads(MANIFEST.read_text())
-    methods = {m['id']: m for m in manifest['methods']}
-    subjects = [s['id'] for s in manifest['subjects']]
-    poses = [p['id'] for p in manifest['poses']]
+    subject_cfg = {
+        s['id']: s for s in json.loads((REPO / 'scripts' / 'subjects.json').read_text())['subjects']
+    }
 
     report = []
-    for method_id, method in methods.items():
-        for subject in subjects:
-            for pose in poses:
-                entry = method.get('assets', {}).get(subject, {}).get(pose)
-                if not entry:
-                    continue
-                base = staging / method_id / subject / pose
-                out_dir = DATA / method_id / subject / pose
-                kind = method['appearanceKind']
+    for method in manifest['methods']:
+        method_id = method['id']
+        kind = method['appearanceKind']
+        for subject in manifest['subjects']:
+            sid = subject['id']
+            for pose in subject['poses']:
+                pid = pose['id']
+                entry = method['assets'][sid][pid]
+                base = staging / method_id / sid / pid
+                out_dir = DATA / method_id / sid / pid
 
-                splats_src = base / 'splats.ply'
-                surface_src = base / 'surface.ply'
+                if method_id == 'lesa':
+                    surface_src = find_lesa_surface(staging, sid, pose['take'], pose['frame'])
+                    splats_src = Path('/nonexistent')
+                else:
+                    surface_src = base / 'surface.ply'
+                    splats_src = base / 'splats.ply'
                 geom_src = base / 'geometry.ply'
 
-                if method_id == 'lesa' and pose != 'canonical':
-                    found = find_lesa_surface(staging, subject, pose)
-                    if found:
-                        surface_src = found
-                if method_id == 'lesa' and pose == 'canonical' and not surface_src.exists():
-                    canonical = Path(args.lesa_canonical_root) / subject / 'eval' / 'iter_030000' / 'human_canonical.ply'
-                    if canonical.exists():
-                        surface_src = canonical
-
                 bbox = None
-                if kind == 'splats' and splats_src.exists():
-                    n_keep, bbox, n_total = stage_splats(
-                        splats_src, out_dir / 'splats.ply', args.max_gaussians,
-                    )
-                    report.append((method_id, subject, pose, 'splats',
-                                   f'{n_keep}/{n_total}', (out_dir / 'splats.ply').stat().st_size))
-                elif surface_src.exists():
-                    bbox = stage_mesh(surface_src, out_dir / 'surface.ply')
-                    report.append((method_id, subject, pose, 'surface', '-',
-                                   (out_dir / 'surface.ply').stat().st_size))
+                if kind == 'splats':
+                    out_splats = out_dir / 'splats.ply'
+                    if splats_src.exists():
+                        n_keep, bbox, n_total = stage_splats(
+                            splats_src, out_splats, args.max_gaussians,
+                        )
+                        report.append((method_id, sid, pid, 'splats',
+                                       f'{n_keep}/{n_total}', out_splats.stat().st_size))
+                    elif out_splats.exists():
+                        bbox = splat_bbox(read_ply(out_splats))
+                    if geom_src.exists():
+                        stage_mesh(geom_src, out_dir / 'geometry.ply')
                 else:
-                    print(f'[skip] {method_id} {subject} {pose}: no staged asset')
+                    out_surface = out_dir / 'surface.ply'
+                    if surface_src and surface_src.exists():
+                        bbox = stage_mesh(surface_src, out_surface)
+                        report.append((method_id, sid, pid, 'surface', '-',
+                                       out_surface.stat().st_size))
+                    elif out_surface.exists():
+                        bbox = mesh_bbox(read_ply(out_surface))
+
+                if bbox is None:
+                    print(f'[skip] {method_id} {sid} {pid}: no staged or existing asset')
                     continue
+                entry['bbox'] = [round(v, 4) for v in bbox]
 
-                if kind == 'splats' and geom_src.exists():
-                    stage_mesh(geom_src, out_dir / 'geometry.ply')
+    # Canonical garment assets for the bottom viewer.
+    for garment in manifest['garments']:
+        cfg = subject_cfg[garment['subject']]
+        src = Path(cfg['garment'])
+        dst = REPO / garment['path']
+        if src.exists():
+            bbox = stage_mesh(src, dst)
+            garment['bbox'] = [round(v, 4) for v in bbox]
+            report.append(('garment', garment['subject'], 'canonical', 'surface', '-',
+                           dst.stat().st_size))
+        elif dst.exists():
+            garment['bbox'] = [round(v, 4) for v in mesh_bbox(read_ply(dst))]
+        else:
+            print(f"[skip] garment {garment['subject']}: {src} missing")
 
-                if bbox is not None:
-                    entry['bbox'] = [round(v, 4) for v in bbox]
+    # Capture-camera view per subject/pose so every method is compared from the
+    # same (dataset) viewpoint.
+    for subject in manifest['subjects']:
+        for pose in subject['poses']:
+            boxes = [
+                method['assets'][subject['id']][pose['id']].get('bbox')
+                for method in manifest['methods']
+            ]
+            view = compute_view(subject, pose, union_bbox(
+                [{'bbox': b} for b in boxes if b]))
+            if view:
+                pose['view'] = view
 
     MANIFEST.write_text(json.dumps(manifest, indent=2) + '\n')
     total = sum(r[5] for r in report)
     print(f'\n{"method":18s} {"subject":8s} {"pose":18s} {"kind":8s} {"count":12s} {"MB":>7s}')
-    for method_id, subject, pose, kind, count, size in report:
-        print(f'{method_id:18s} {subject:8s} {pose:18s} {kind:8s} {count:12s} {size/1e6:7.2f}')
+    for method_id, sid, pid, kind, count, size in report:
+        print(f'{method_id:18s} {sid:8s} {pid:18s} {kind:8s} {count:12s} {size/1e6:7.2f}')
     print(f'\nTotal web assets: {total/1e6:.1f} MB across {len(report)} entries')
 
 

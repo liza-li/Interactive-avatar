@@ -1,0 +1,94 @@
+{
+  "subjects": [
+    {
+      "id": "00016",
+      "gender": "male",
+      "take": "Take7",
+      "poses": [
+        { "id": "take7-f000011", "label": "Take 7 · frame 11", "frame": 11 },
+        { "id": "take7-f000017", "label": "Take 7 · frame 17", "frame": 17 }
+      ],
+      "d3_run": "xhuman_00016_Take11_fulltrain_1200x800",
+      "ih_checkpoint": "/project/cafilab/lize/ihuman_output/xhuman_00016/model.ckpt",
+      "sa_model": "/home/zlimk/projects/SplattingAvatar/outputs/xhuman_zju_1488825/xhuman/00016",
+      "scarf_eval": "/project/cafilab/lize/SCARF_output/eval/00016",
+      "lesa_checkpoint": "/project/cafilab/lize/output/xhuman/lesa/00016/lesa_iter030000.pt",
+      "garment": "/project/cafilab/lize/output/xhuman/lesa/00016/eval/iter_030000/garment_canonical.ply"
+    },
+    {
+      "id": "00017",
+      "gender": "male",
+      "take": "Take10",
+      "poses": [
+        { "id": "take10-f000011", "label": "Take 10 · frame 11", "frame": 11 },
+        { "id": "take10-f000021", "label": "Take 10 · frame 21", "frame": 21 }
+      ],
+      "d3_run": "xhuman_00017_Take1_fulltrain_1200x800",
+      "ih_checkpoint": "/home/zlimk/projects/ihuman/outputs/xhuman_00017/model.ckpt",
+      "sa_model": "/home/zlimk/projects/SplattingAvatar/outputs/xhuman_zju_1911011/xhuman/00017",
+      "scarf_eval": "/project/cafilab/lize/SCARF_output/eval/00017",
+      "lesa_checkpoint": "/project/cafilab/lize/output/xhuman/lesa/00017/lesa_iter030000.pt",
+      "garment": "/project/cafilab/lize/output/xhuman/lesa/00017/eval/iter_030000/garment_canonical.ply"
+    },
+    {
+      "id": "00021",
+      "gender": "female",
+      "take": "Take10",
+      "poses": [
+        { "id": "take10-f000011", "label": "Take 10 · frame 11", "frame": 11 },
+        { "id": "take10-f000031", "label": "Take 10 · frame 31", "frame": 31 }
+      ],
+      "d3_run": "xhuman_00021_Take1_fulltrain_1200x800",
+      "ih_checkpoint": "/home/zlimk/projects/ihuman/outputs/xhuman_00021/model.ckpt",
+      "sa_model": "/home/zlimk/projects/SplattingAvatar/outputs/xhuman_zju_1488825/xhuman/00021",
+      "scarf_eval": "/project/cafilab/lize/SCARF_output/eval/00021",
+      "lesa_checkpoint": "/project/cafilab/lize/output/xhuman/lesa/00021/lesa_iter030000.pt",
+      "garment": "/project/cafilab/lize/output/xhuman/lesa/00021/eval/iter_030000/garment_canonical.ply"
+    },
+    {
+      "id": "00035",
+      "gender": "male",
+      "take": "Take10",
+      "poses": [
+        { "id": "take10-f000011", "label": "Take 10 · frame 11", "frame": 11 },
+        { "id": "take10-f000031", "label": "Take 10 · frame 31", "frame": 31 }
+      ],
+      "d3_run": "xhuman_00035_Take1_fulltrain_1200x800",
+      "ih_checkpoint": "/home/zlimk/projects/ihuman/outputs/xhuman_00035/model.ckpt",
+      "sa_model": "/home/zlimk/projects/SplattingAvatar/outputs/xhuman_zju_1911011/xhuman/00035",
+      "scarf_eval": "/project/cafilab/lize/SCARF_output/eval/00035",
+      "lesa_checkpoint": "/project/cafilab/lize/output/xhuman/lesa/00035/lesa_iter030000.pt",
+      "garment": "/project/cafilab/lize/output/xhuman/lesa/00035/eval/iter_030000/garment_canonical.ply"
+    },
+    {
+      "id": "00036",
+      "gender": "female",
+      "take": "Take10",
+      "poses": [
+        { "id": "take10-f000011", "label": "Take 10 · frame 11", "frame": 11 },
+        { "id": "take10-f000031", "label": "Take 10 · frame 31", "frame": 31 }
+      ],
+      "d3_run": "xhuman_00036_Take1_fulltrain_1200x800",
+      "ih_checkpoint": "/home/zlimk/projects/ihuman/outputs/xhuman_00036/model.ckpt",
+      "sa_model": "/home/zlimk/projects/SplattingAvatar/outputs/xhuman_zju_1488825/xhuman/00036",
+      "scarf_eval": "/project/cafilab/lize/SCARF_output/eval/00036",
+      "lesa_checkpoint": "/project/cafilab/lize/output/xhuman/lesa/00036/lesa_iter030000.pt",
+      "garment": "/project/cafilab/lize/output/xhuman/lesa/00036/eval/iter_030000/garment_canonical.ply"
+    },
+    {
+      "id": "00086",
+      "gender": "female",
+      "take": "Take3",
+      "poses": [
+        { "id": "take3-f000066", "label": "Take 3 · frame 66", "frame": 66 },
+        { "id": "take3-f000090", "label": "Take 3 · frame 90", "frame": 90 }
+      ],
+      "d3_run": "xhuman_00086_Take1_fulltrain_1200x800",
+      "ih_checkpoint": "/home/zlimk/projects/ihuman/outputs/xhuman_00086/model.ckpt",
+      "sa_model": "/home/zlimk/projects/SplattingAvatar/outputs/xhuman_zju_1488825/xhuman/00086",
+      "scarf_eval": "/project/cafilab/lize/SCARF_output/eval/00086",
+      "lesa_checkpoint": "/project/cafilab/lize/output/xhuman/lesa/00086/lesa_iter030000.pt",
+      "garment": "/project/cafilab/lize/output/xhuman/lesa/00086/eval/iter_030000/garment_canonical.ply"
+    }
+  ]
+}

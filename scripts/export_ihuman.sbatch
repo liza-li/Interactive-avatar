@@ -22,12 +22,7 @@ export BODY_MODEL_ROOT="/home/zlimk/projects/datasets/human_model_files"
 export ZJU_MOCAP_ROOT=/home/zlimk/projects/datasets/zju_mocap
 
 cd /home/zlimk/projects/ihuman
-for s in ${SUBJECTS}; do
-  echo "===== [$(date +%H:%M:%S)] iHuman export subject ${s} ====="
-  python -u /home/zlimk/projects/Interactive-avatar/scripts/export_ihuman.py \
-    --subject "${s}" \
-    --checkpoint "/home/zlimk/projects/ihuman/outputs/xhuman_${s}/model.ckpt" \
-    --frames 11 31 \
-    --out "${OUT}"
-done
+python -u /home/zlimk/projects/Interactive-avatar/scripts/export_ihuman.py \
+  --subjects ${SUBJECTS} \
+  --out "${OUT}"
 echo "DONE [$(date +%H:%M:%S)]"

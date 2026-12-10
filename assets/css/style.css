@@ -172,7 +172,7 @@ body {
 /* ---------- panels ---------- */
 
 .stage-grid {
-  flex: 1;
+  flex: 3 1 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -265,6 +265,25 @@ body {
 .badge.derived { background: #fff5e8; border-color: #f3d9ae; color: #b45309; }
 .badge.ours { background: var(--ours-soft); border-color: #b7e3d4; color: var(--ours); }
 
+.garment-panel {
+  flex: 2 1 0;
+  margin-top: 14px;
+  min-height: 0;
+}
+
+.garment-head {
+  min-height: 46px;
+  align-items: center;
+}
+
+.garment-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  letter-spacing: -0.01em;
+}
+
+.garment-stage { min-height: 150px; }
+
 /* ---------- stage ---------- */
 
 .stage {
@@ -344,7 +363,9 @@ body {
 /* ---------- responsive ---------- */
 
 @media (max-width: 900px) {
-  .stage-grid { grid-template-columns: 1fr; }
+  .stage-grid { grid-template-columns: 1fr; flex: none; }
+  .garment-panel { flex: none; }
+  .garment-stage { min-height: 46vh; }
   .stage { min-height: 52vh; }
   .toolbar, .toolbar-group { align-items: stretch; }
   .toolbar-group { width: 100%; justify-content: space-between; }
