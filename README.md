@@ -81,7 +81,7 @@ copies them into `assets/data/` and fills in bounding boxes.
 | SplattingAvatar Gaussians | `sbatch scripts/export_splattingavatar.sbatch "00016 00017 00021 00035 00036 00086"` (`splatting`) |
 | iHuman Gaussians | `sbatch scripts/export_ihuman.sbatch "00016 00017 00021 00035 00036 00086"` (`ihuman`) |
 | SCARF surfaces | `sbatch scripts/export_scarf.sbatch "00016 00017 00021 00035 00036 00086"` (`scarf`) |
-| SCARF 00036 regeneration | `sbatch scripts/regenerate_scarf_00036.sbatch` (`scarf`) |
+| SCARF 00035/00036 regeneration | `sbatch scripts/regenerate_scarf_00035.sbatch` / `_00036.sbatch` (`scarf`) |
 | Normalise + manifest | `python scripts/build_web_assets.py --staging staging` (`2dts`) |
 
 The subject/take/frame map is in `scripts/subjects.json`; exporters read it so the
