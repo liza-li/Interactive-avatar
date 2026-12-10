@@ -3,7 +3,8 @@
 Interactive comparison of animatable human-avatar reconstructions on the
 **XHuman** benchmark. The page pairs **ELSA** with five baselines — **D3Human**,
 **ExAvatar**, **SplattingAvatar**, **iHuman** and **SCARF** — on the six paper
-subjects (3 male + 3 female), and adds a wide canonical-garment row for all six.
+subjects (3 male + 3 female). The ELSA panel switches between the full posed
+avatar and the subject's canonical garment.
 
 Live site: <https://liza-li.github.io/Interactive-avatar/>
 
@@ -50,8 +51,8 @@ TAvatar viewer's convention and the exported native attributes.
 
 ## Assets
 
-Web assets live under `assets/data/<method>/<subject>/<pose>/`, plus the
-canonical garment row under `assets/data/garments/<subject>.ply`:
+Web assets live under `assets/data/<method>/<subject>/<pose>/`, plus canonical
+garments under `assets/data/garments/<subject>.ply`:
 
 ```
 surface.ply   vertex-coloured mesh (mesh methods, SCARF derived surface)
