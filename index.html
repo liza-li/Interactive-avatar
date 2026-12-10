@@ -54,7 +54,6 @@
             <span>Baseline</span>
             <select id="method-select"></select>
           </label>
-          <div class="badges" id="baseline-badges"></div>
         </header>
         <div class="stage" id="stage-baseline">
           <canvas id="canvas-baseline" aria-label="Baseline avatar viewport"></canvas>
@@ -72,7 +71,10 @@
             <span class="ours-dot" aria-hidden="true"></span>
             <h2>ELSA <span class="ours-tag">Ours</span></h2>
           </div>
-          <div class="badges" id="ours-badges"></div>
+          <div class="segmented panel-mode" role="group" aria-label="ELSA display">
+            <button type="button" id="elsa-avatar" class="segment active" aria-pressed="true">Avatar</button>
+            <button type="button" id="elsa-garment" class="segment" aria-pressed="false">Garment</button>
+          </div>
         </header>
         <div class="stage" id="stage-ours">
           <canvas id="canvas-ours" aria-label="ELSA avatar viewport"></canvas>
@@ -85,19 +87,6 @@
       </article>
     </div>
 
-    <article class="panel garment-panel">
-      <header class="panel-head garment-head">
-        <h2>Garments (360° Rotation)</h2>
-      </header>
-      <div class="stage garment-stage" id="stage-garments">
-        <canvas id="canvas-garments" aria-label="Canonical garments for six subjects"></canvas>
-        <div class="stage-overlay" id="overlay-garments" hidden>
-          <div class="spinner"></div>
-          <p class="overlay-text">Loading canonical garments…</p>
-        </div>
-        <div class="stage-hint">drag to rotate 360° · scroll to zoom</div>
-      </div>
-    </article>
   </main>
 
   <script type="module" src="assets/js/app.js"></script>

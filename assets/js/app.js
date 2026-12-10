@@ -15,6 +15,7 @@ const state = {
   syncCameras: true,
   autoRotate: false,
   reframeOnLoad: true,
+  elsaMode: 'avatar', // avatar | garment
 };
 
 const els = {
@@ -27,8 +28,8 @@ const els = {
   sync: document.getElementById('sync-toggle'),
   rotate: document.getElementById('rotate-toggle'),
   reset: document.getElementById('reset-view'),
-  baselineBadges: document.getElementById('baseline-badges'),
-  oursBadges: document.getElementById('ours-badges'),
+  elsaAvatar: document.getElementById('elsa-avatar'),
+  elsaGarment: document.getElementById('elsa-garment'),
 };
 
 const plyLoader = new PLYLoader();
@@ -38,14 +39,6 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text != null) node.textContent = text;
   return node;
-}
-
-function setBadges(container, badges) {
-  container.replaceChildren();
-  for (const badge of badges || []) {
-    const node = el('span', `badge ${badge.className || ''}`.trim(), badge.label);
-    container.appendChild(node);
-  }
 }
 
 function setOverlay(panel, message, kind = 'loading') {
@@ -258,6 +251,8 @@ class ViewerPanel {
   }
 
   clearMesh() {
+    this.meshGroup.position.set(0, 0, 0);
+    this.meshGroup.rotation.set(0, 0, 0);
     this.meshGroup.clear();
     if (this.wire) {
       this.wire.material.dispose();
@@ -491,6 +486,12 @@ class ViewerPanel {
           // coloured surface when possible by not loading a second mesh.
         }
       }
+      if (asset.transform?.position) {
+        this.meshGroup.position.fromArray(asset.transform.position);
+      }
+      if (typeof asset.transform?.rotationY === 'number') {
+        this.meshGroup.rotation.y = asset.transform.rotationY;
+      }
       hideOverlay(this);
     } catch (error) {
       console.error(`[${this.id}] asset load failed`, error);
@@ -509,199 +510,10 @@ class ViewerPanel {
 }
 
 /* ------------------------------------------------------------------ */
-/* Canonical garment row                                               */
-/* ------------------------------------------------------------------ */
-
-function makeLabelSprite(text) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 80;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-  const r = 18;
-  ctx.beginPath();
-  ctx.moveTo(r, 8);
-  ctx.lineTo(canvas.width - r, 8);
-  ctx.quadraticCurveTo(canvas.width - 8, 8, canvas.width - 8, 8 + r);
-  ctx.lineTo(canvas.width - 8, canvas.height - 8 - r);
-  ctx.quadraticCurveTo(canvas.width - 8, canvas.height - 8, canvas.width - r, canvas.height - 8);
-  ctx.lineTo(r, canvas.height - 8);
-  ctx.quadraticCurveTo(8, canvas.height - 8, 8, canvas.height - 8 - r);
-  ctx.lineTo(8, 8 + r);
-  ctx.quadraticCurveTo(8, 8, r, 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#2a3444';
-  ctx.font = '700 40px Inter, system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  const material = new THREE.SpriteMaterial({
-    map: texture, transparent: true, depthTest: false, depthWrite: false,
-    toneMapped: false,
-  });
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.set(0.34, 0.106, 1);
-  sprite.renderOrder = 10;
-  return sprite;
-}
-
-class GarmentViewer {
-  constructor({ canvas, overlay }) {
-    this.canvas = canvas;
-    this.overlay = overlay;
-    this.orbit = new OrbitState();
-    this.orbit.yaw = 0.08;
-    this.orbit.pitch = 0.05;
-    this.orbit.target.set(0, 0.9, 0);
-    this.orbit.distance = 4.5;
-
-    this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 100);
-    this.renderer = new THREE.WebGLRenderer({
-      canvas, antialias: true, alpha: false, powerPreference: 'high-performance',
-    });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.setClearColor(0xf7f9fc, 1);
-
-    this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0xf7f9fc);
-    this.root = new THREE.Group();
-    this.labels = new THREE.Group();
-    this.scene.add(this.root, this.labels);
-
-    this.controls = new OrbitController(canvas, this.orbit, () => {
-      this.orbit.applyTo(this.camera);
-    });
-    this.controls.camera = this.camera;
-
-    this.layout = null;
-    this.token = 0;
-    this.resizeObserver = new ResizeObserver(() => this.resize());
-    this.resizeObserver.observe(canvas.parentElement);
-    this.resize();
-    this.orbit.applyTo(this.camera);
-  }
-
-  resize() {
-    const parent = this.canvas.parentElement;
-    const width = Math.max(parent.clientWidth, 1);
-    const height = Math.max(parent.clientHeight, 1);
-    this.renderer.setSize(width, height, false);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    if (this.layout) this.frameRow();
-    else this.orbit.applyTo(this.camera);
-  }
-
-  frameRow() {
-    const { totalWidth, maxHeight } = this.layout;
-    const contentHeight = maxHeight + 0.30;  // room for the subject labels
-    const vFov = THREE.MathUtils.degToRad(FOV);
-    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(this.camera.aspect, 0.2));
-    const distW = (totalWidth / 2) / Math.max(Math.tan(hFov / 2), 0.01);
-    const distH = (contentHeight / 2) / Math.tan(vFov / 2);
-    this.orbit.target.set(0, contentHeight * 0.52, 0);
-    this.orbit.distance = Math.max(distW, distH) * 1.6;
-    this.orbit.yaw = 0.08;
-    this.orbit.pitch = 0.05;
-    this.orbit.applyTo(this.camera);
-  }
-
-  clear() {
-    for (const child of this.root.children) {
-      child.geometry?.dispose();
-      child.material?.dispose();
-    }
-    this.root.clear();
-    for (const sprite of [...this.labels.children]) {
-      sprite.material?.map?.dispose();
-      sprite.material?.dispose();
-    }
-    this.labels.clear();
-    this.layout = null;
-  }
-
-  async load(entries) {
-    this.token += 1;
-    const token = this.token;
-    this.clear();
-    setOverlay({ overlay: this.overlay }, 'Loading canonical garments…');
-    const loaded = [];
-    try {
-      for (const entry of entries) {
-        const geometry = await plyLoader.loadAsync(urlFor(entry.path));
-        if (token !== this.token) {
-          geometry.dispose();
-          return;
-        }
-        geometry.computeVertexNormals();
-        const position = geometry.attributes.position;
-        const box = new THREE.Box3();
-        for (let i = 0; i < position.count; i += 1) {
-          box.expandByPoint(new THREE.Vector3().fromBufferAttribute(position, i));
-        }
-        const hasColor = Boolean(geometry.attributes.color);
-        const material = new THREE.MeshBasicMaterial({
-          color: hasColor ? 0xffffff : 0xb7c0cd,
-          vertexColors: hasColor,
-          side: THREE.DoubleSide,
-          toneMapped: false,
-        });
-        const mesh = new THREE.Mesh(geometry, material);
-        mesh.frustumCulled = false;
-        loaded.push({ entry, mesh, box });
-      }
-      if (token !== this.token) return;
-
-      const gap = 0.22;
-      let cursor = 0;
-      let maxHeight = 0;
-      for (const item of loaded) {
-        const size = item.box.getSize(new THREE.Vector3());
-        item.width = size.x;
-        item.height = size.y;
-        item.centerX = cursor + item.width / 2;
-        cursor += item.width + gap;
-        maxHeight = Math.max(maxHeight, item.height);
-      }
-      const totalWidth = Math.max(cursor - gap, 0.1);
-      for (const item of loaded) {
-        const center = item.box.getCenter(new THREE.Vector3());
-        item.mesh.position.set(
-          item.centerX - totalWidth / 2 - center.x,
-          -item.box.min.y,
-          -center.z,
-        );
-        this.root.add(item.mesh);
-        const sprite = makeLabelSprite(item.entry.label || item.entry.subject);
-        sprite.position.set(item.centerX - totalWidth / 2, item.height + 0.14, 0);
-        this.labels.add(sprite);
-      }
-      this.layout = { totalWidth, maxHeight };
-      this.frameRow();
-      hideOverlay({ overlay: this.overlay });
-    } catch (error) {
-      console.error('[garments] load failed', error);
-      setOverlay({ overlay: this.overlay }, 'Could not load the garment assets.', 'error');
-    }
-  }
-
-  render() {
-    this.renderer.render(this.scene, this.camera);
-  }
-}
-
-/* ------------------------------------------------------------------ */
 /* App                                                                 */
 /* ------------------------------------------------------------------ */
 
 let panels = null;
-let garmentViewer = null;
 
 function makePanels() {
   panels = {
@@ -723,11 +535,6 @@ function makePanels() {
   panels.ours.onOrbit = (panel) => {
     if (state.syncCameras) panels.baseline.applyOrbitFrom(panel);
   };
-
-  garmentViewer = new GarmentViewer({
-    canvas: document.getElementById('canvas-garments'),
-    overlay: document.getElementById('overlay-garments'),
-  });
 }
 
 function methodById(id) {
@@ -747,6 +554,7 @@ function updateURL() {
   params.set('subject', state.subject);
   params.set('pose', state.pose);
   params.set('method', state.baselineMethod);
+  params.set('elsa', state.elsaMode);
   const next = `${window.location.pathname}?${params.toString()}`;
   window.history.replaceState(null, '', next);
 }
@@ -757,6 +565,64 @@ function subjectById(id) {
 
 function posesForSubject(id) {
   return subjectById(id)?.poses || [];
+}
+
+function garmentForSubject(id) {
+  return state.manifest.garments?.find((g) => g.subject === id) || null;
+}
+
+function elsaDisplay() {
+  const method = oursMethod();
+  const avatarAsset = method?.assets?.[state.subject]?.[state.pose] || null;
+  if (state.elsaMode !== 'garment') {
+    return { method, asset: avatarAsset };
+  }
+  const garment = garmentForSubject(state.subject);
+  const garmentMethod = { appearanceKind: 'mesh' };
+  if (!garment) return { method: garmentMethod, asset: null };
+
+  let bbox = garment.bbox;
+  let transform = null;
+  const subject = subjectById(state.subject);
+  const pose = subject?.poses.find((p) => p.id === state.pose);
+  const rotationY = pose?.view?.yaw || 0;
+  if (avatarAsset?.bbox && garment.bbox) {
+    const ab = avatarAsset.bbox;
+    const gb = garment.bbox;
+    const position = [
+      (ab[0] + ab[3]) / 2 - (gb[0] + gb[3]) / 2,
+      (ab[1] + ab[4]) / 2 - (gb[1] + gb[4]) / 2,
+      (ab[2] + ab[5]) / 2 - (gb[2] + gb[5]) / 2,
+    ];
+    transform = { position, rotationY };
+    // The canonical garment is yawed to the capture view, so frame it with the
+    // avatar's box (they occupy the same screen region).
+    bbox = ab;
+  } else {
+    transform = { rotationY };
+  }
+  return {
+    method: garmentMethod,
+    asset: { surface: garment.path, bbox, transform },
+  };
+}
+
+function updateElsaButtons() {
+  const avatar = state.elsaMode === 'avatar';
+  els.elsaAvatar?.classList.toggle('active', avatar);
+  els.elsaGarment?.classList.toggle('active', !avatar);
+  els.elsaAvatar?.setAttribute('aria-pressed', String(avatar));
+  els.elsaGarment?.setAttribute('aria-pressed', String(!avatar));
+}
+
+function setElsaMode(mode) {
+  if (state.elsaMode === mode || !['avatar', 'garment'].includes(mode)) return;
+  state.elsaMode = mode;
+  updateElsaButtons();
+  updateURL();
+  state.reframeOnLoad = true;
+  const display = elsaDisplay();
+  loadPanel(panels.ours, display.method, display.asset);
 }
 
 function populatePoseOptions() {
@@ -812,35 +678,14 @@ function populateSelectors() {
     state.pose = poses[0]?.id || null;
   }
 
+  const urlElsa = params.get('elsa');
+  if (urlElsa === 'avatar' || urlElsa === 'garment') state.elsaMode = urlElsa;
+
   els.subject.value = state.subject;
   els.method.value = state.baselineMethod;
   populatePoseOptions();
+  updateElsaButtons();
   updateURL();
-}
-
-function badgesFor(method, asset) {
-  const badges = [];
-  const provenance = asset?.provenance || method.provenance;
-  if (provenance === 'native') {
-    badges.push({ label: method.badge || 'Native', className: 'native' });
-  } else if (provenance === 'derived') {
-    badges.push({ label: method.badge || 'Derived', className: 'derived' });
-  } else {
-    badges.push({ label: method.badge || 'Mixed provenance', className: 'derived' });
-  }
-  return badges;
-}
-
-function updatePanelMeta() {
-  const baselineMethod = methodById(state.baselineMethod);
-  const ours = oursMethod();
-  const baselineAsset = baselineMethod
-    ? assetFor(baselineMethod, state.subject, state.pose) : null;
-  const oursAsset = ours ? assetFor(ours, state.subject, state.pose) : null;
-
-  setBadges(els.baselineBadges, baselineMethod ? badgesFor(baselineMethod, baselineAsset) : []);
-  setBadges(els.oursBadges, ours ? badgesFor(ours, oursAsset) : []);
-
 }
 
 async function loadPanel(panel, method, asset) {
@@ -853,10 +698,9 @@ async function loadPanel(panel, method, asset) {
 
 function frameIfReady() {
   const baselineMethod = methodById(state.baselineMethod);
-  const ours = oursMethod();
   const baselineAsset = baselineMethod
     ? assetFor(baselineMethod, state.subject, state.pose) : null;
-  const oursAsset = ours ? assetFor(ours, state.subject, state.pose) : null;
+  const oursAsset = elsaDisplay().asset;
   const boxes = [baselineAsset?.bbox, oursAsset?.bbox].filter(Boolean);
   const box = new THREE.Box3();
   for (const b of boxes) {
@@ -895,16 +739,14 @@ function resetView() {
 
 function refresh(reframe = true) {
   state.reframeOnLoad = reframe;
-  updatePanelMeta();
   const baselineMethod = methodById(state.baselineMethod);
-  const ours = oursMethod();
+  const display = elsaDisplay();
   if (baselineMethod) {
     const asset = assetFor(baselineMethod, state.subject, state.pose);
     loadPanel(panels.baseline, baselineMethod, asset);
   }
-  if (ours) {
-    const asset = assetFor(ours, state.subject, state.pose);
-    loadPanel(panels.ours, ours, asset);
+  if (display.method) {
+    loadPanel(panels.ours, display.method, display.asset);
   }
 }
 
@@ -937,6 +779,8 @@ function bindUI() {
     updateURL();
     refresh();
   });
+  els.elsaAvatar.addEventListener('click', () => setElsaMode('avatar'));
+  els.elsaGarment.addEventListener('click', () => setElsaMode('garment'));
   els.modeAppearance.addEventListener('click', () => {
     if (state.mode === 'appearance') return;
     state.mode = 'appearance';
@@ -972,7 +816,6 @@ function animate() {
   }
   panels.baseline.render();
   panels.ours.render();
-  garmentViewer.render();
 }
 
 async function init() {
@@ -994,7 +837,6 @@ async function init() {
   populateSelectors();
   bindUI();
   refresh();
-  garmentViewer.load(state.manifest.garments);
   animate();
 }
 
