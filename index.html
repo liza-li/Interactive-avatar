@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive side-by-side comparison of animatable human avatar reconstructions on the XHuman dataset: LESA versus D3Human, ExAvatar, SplattingAvatar, iHuman and SCARF.">
-  <title>Interactive Avatar Comparison · LESA</title>
+  <meta name="description" content="Interactive comparison of animatable human avatar reconstructions.">
+  <title>ELSA: Explicit Layered Surface Learning for Monocular Animatable Avatars</title>
   <link rel="stylesheet" href="assets/css/style.css">
   <script type="importmap">
   {
@@ -17,160 +17,74 @@
   </script>
 </head>
 <body>
-  <header class="hero">
-    <div class="wrap">
-      <p class="eyebrow">XHuman benchmark · interactive 3D</p>
-      <h1>Animatable human avatars,<br><span>side by side.</span></h1>
-      <p class="lead">
-        Drag either viewport to orbit, scroll to zoom, and right-drag to pan.
-        Both panels share one camera by default, plus one subject, one pose and one
-        world frame — so what you compare is the reconstruction, not the view.
-      </p>
-      <p class="hero-meta">
-        <span>6 methods</span><span>2 subjects</span><span>2 poses</span><span>native representations</span>
-      </p>
-    </div>
+  <header class="masthead">
+    <h1>ELSA: Explicit Layered Surface Learning for Monocular Animatable Avatars</h1>
   </header>
 
-  <main>
-    <section class="viewer-section wrap" aria-label="Interactive avatar comparison">
-      <div class="toolbar">
-        <div class="toolbar-group">
-          <label class="field">
-            <span>Subject</span>
-            <select id="subject-select"></select>
-          </label>
-          <label class="field">
-            <span>Pose</span>
-            <select id="pose-select"></select>
-          </label>
-        </div>
-
-        <div class="toolbar-group segmented" role="group" aria-label="Display mode">
-          <button type="button" id="mode-appearance" class="segment active" aria-pressed="true">Appearance</button>
-          <button type="button" id="mode-geometry" class="segment" aria-pressed="false">Geometry</button>
-        </div>
-
-        <div class="toolbar-group toggles">
-          <label class="check"><input type="checkbox" id="wireframe-toggle"> Wireframe</label>
-          <label class="check"><input type="checkbox" id="sync-toggle" checked> Sync cameras</label>
-          <label class="check"><input type="checkbox" id="rotate-toggle"> Auto-rotate</label>
-          <button type="button" class="ghost" id="reset-view">Reset view</button>
-        </div>
+  <main class="viewer-section" aria-label="Interactive avatar comparison">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label class="field">
+          <span>Subject</span>
+          <select id="subject-select"></select>
+        </label>
+        <label class="field">
+          <span>Pose</span>
+          <select id="pose-select"></select>
+        </label>
       </div>
 
-      <div class="stage-grid" id="stage-grid">
-        <article class="panel" id="panel-baseline">
-          <header class="panel-head">
-            <label class="field method-field">
-              <span>Baseline</span>
-              <select id="method-select"></select>
-            </label>
-            <div class="badges" id="baseline-badges"></div>
-          </header>
-          <div class="stage" id="stage-baseline">
-            <canvas id="canvas-baseline" aria-label="Baseline avatar viewport"></canvas>
-            <div class="stage-overlay" id="overlay-baseline" hidden>
-              <div class="spinner"></div>
-              <p class="overlay-text">Loading asset…</p>
-            </div>
-            <div class="stage-hint">drag · scroll · right-drag</div>
-          </div>
-          <footer class="panel-foot">
-            <p class="provenance" id="baseline-provenance"></p>
-            <p class="asset-path" id="baseline-asset-path"></p>
-          </footer>
-        </article>
-
-        <article class="panel ours" id="panel-ours">
-          <header class="panel-head">
-            <div class="ours-title">
-              <span class="ours-dot" aria-hidden="true"></span>
-              <h2>LESA <span class="ours-tag">Ours</span></h2>
-            </div>
-            <div class="badges" id="ours-badges"></div>
-          </header>
-          <div class="stage" id="stage-ours">
-            <canvas id="canvas-ours" aria-label="LESA avatar viewport"></canvas>
-            <div class="stage-overlay" id="overlay-ours" hidden>
-              <div class="spinner"></div>
-              <p class="overlay-text">Loading asset…</p>
-            </div>
-            <div class="stage-hint">drag · scroll · right-drag</div>
-          </div>
-          <footer class="panel-foot">
-            <p class="provenance" id="ours-provenance"></p>
-            <p class="asset-path" id="ours-asset-path"></p>
-          </footer>
-        </article>
+      <div class="toolbar-group segmented" role="group" aria-label="Display mode">
+        <button type="button" id="mode-appearance" class="segment active" aria-pressed="true">Appearance</button>
+        <button type="button" id="mode-geometry" class="segment" aria-pressed="false">Geometry</button>
       </div>
 
-      <p class="caption">
-        All assets are exported from models trained on the same subject and evaluated on the
-        same XHuman test frame. Every method is shown in its native or explicitly derived
-        representation; the badge on each panel states which. Cameras are synchronized by
-        default. Meshes are rendered with vertex colours, 3D Gaussians with a WebGL splat
-        rasterizer.
-      </p>
-    </section>
-
-    <section class="notes wrap" aria-label="Representation notes">
-      <h2>What each panel shows</h2>
-      <div class="notes-grid" id="representation-notes"></div>
-      <p class="fineprint">
-        “Native” means the asset comes directly from the method’s own representation
-        (mesh or 3D Gaussians). “Derived” means an explicit surface was extracted from an
-        implicit representation for display and is labelled as such. Derived assets are not
-        the method’s native output and may under- or over-state its rendering quality.
-      </p>
-    </section>
-
-    <section class="notes wrap" aria-label="Asset pipeline">
-      <h2>Pipeline &amp; provenance</h2>
-      <div class="pipeline">
-        <div>
-          <h3>Same subject, pose, frame</h3>
-          <p>Each method is evaluated on XHuman Take&nbsp;10 frames 11 and 31. Posed assets
-          share the XHuman world frame (metres, y-up), so no per-panel normalisation is
-          applied. A canonical pose is deliberately not shown: each codebase defines it
-          differently, which would compare poses rather than methods.</p>
-        </div>
-        <div>
-          <h3>Representation-faithful export</h3>
-          <p>3DGS methods export posed Gaussians (SH degree 0); mesh methods export triangle
-          surfaces with per-vertex colour. SCARF’s clothing is an implicit NeRF field, so an
-          explicit surface is extracted and marked “derived”.</p>
-        </div>
-        <div>
-          <h3>Web delivery</h3>
-          <p>Static site, no build step. Gaussian splats use
-          <a href="https://github.com/mkkellogg/GaussianSplats3D" target="_blank" rel="noreferrer">GaussianSplats3D</a>;
-          meshes use <a href="https://threejs.org" target="_blank" rel="noreferrer">three.js</a>.
-          Interaction design follows
-          <a href="https://hailin545.github.io/tavatar/" target="_blank" rel="noreferrer">TAvatar</a>.</p>
-        </div>
+      <div class="toolbar-group toggles">
+        <label class="check"><input type="checkbox" id="wireframe-toggle"> Wireframe</label>
+        <label class="check"><input type="checkbox" id="sync-toggle" checked> Sync cameras</label>
+        <label class="check"><input type="checkbox" id="rotate-toggle"> Auto-rotate</label>
+        <button type="button" class="ghost" id="reset-view">Reset view</button>
       </div>
-    </section>
-
-    <section class="notes wrap" aria-label="Methods">
-      <h2>Methods</h2>
-      <ul class="method-list" id="method-list"></ul>
-      <p class="fineprint">
-        Reconstructions were produced by the authors’ released code with checkpoints trained
-        for this comparison. Please cite the original papers when referring to a method.
-      </p>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>Interactive avatar comparison · built for research communication.</p>
-      <p class="fineprint">
-        Gaussian splat rendering: GaussianSplats3D (MIT). Mesh rendering: three.js (MIT).
-        Interaction inspired by the TAvatar project page.
-      </p>
     </div>
-  </footer>
+
+    <div class="stage-grid" id="stage-grid">
+      <article class="panel" id="panel-baseline">
+        <header class="panel-head">
+          <label class="field method-field">
+            <span>Baseline</span>
+            <select id="method-select"></select>
+          </label>
+          <div class="badges" id="baseline-badges"></div>
+        </header>
+        <div class="stage" id="stage-baseline">
+          <canvas id="canvas-baseline" aria-label="Baseline avatar viewport"></canvas>
+          <div class="stage-overlay" id="overlay-baseline" hidden>
+            <div class="spinner"></div>
+            <p class="overlay-text">Loading asset…</p>
+          </div>
+          <div class="stage-hint">drag · scroll · right-drag</div>
+        </div>
+      </article>
+
+      <article class="panel ours" id="panel-ours">
+        <header class="panel-head">
+          <div class="ours-title">
+            <span class="ours-dot" aria-hidden="true"></span>
+            <h2>ELSA <span class="ours-tag">Ours</span></h2>
+          </div>
+          <div class="badges" id="ours-badges"></div>
+        </header>
+        <div class="stage" id="stage-ours">
+          <canvas id="canvas-ours" aria-label="ELSA avatar viewport"></canvas>
+          <div class="stage-overlay" id="overlay-ours" hidden>
+            <div class="spinner"></div>
+            <p class="overlay-text">Loading asset…</p>
+          </div>
+          <div class="stage-hint">drag · scroll · right-drag</div>
+        </div>
+      </article>
+    </div>
+  </main>
 
   <script type="module" src="assets/js/app.js"></script>
 </body>

@@ -29,12 +29,6 @@ const els = {
   reset: document.getElementById('reset-view'),
   baselineBadges: document.getElementById('baseline-badges'),
   oursBadges: document.getElementById('ours-badges'),
-  baselineProvenance: document.getElementById('baseline-provenance'),
-  oursProvenance: document.getElementById('ours-provenance'),
-  baselinePath: document.getElementById('baseline-asset-path'),
-  oursPath: document.getElementById('ours-asset-path'),
-  notes: document.getElementById('representation-notes'),
-  methodList: document.getElementById('method-list'),
 };
 
 const plyLoader = new PLYLoader();
@@ -602,30 +596,6 @@ function populateSelectors() {
   updateURL();
 }
 
-function renderNotes() {
-  els.notes.replaceChildren();
-  for (const method of state.manifest.methods) {
-    const card = el('article', 'note-card');
-    const heading = el('h3');
-    heading.appendChild(document.createTextNode(method.name));
-    const dot = el('span', 'dot');
-    dot.style.background = method.color || '#8b96a8';
-    heading.appendChild(dot);
-    card.appendChild(heading);
-    card.appendChild(el('p', null, method.representationNote || ''));
-    els.notes.appendChild(card);
-  }
-
-  els.methodList.replaceChildren();
-  for (const method of state.manifest.methods) {
-    const item = el('li');
-    const name = el('strong', null, `${method.name}${method.ours ? ' (ours)' : ''}`);
-    item.appendChild(name);
-    item.appendChild(el('span', null, method.representationNote || ''));
-    els.methodList.appendChild(item);
-  }
-}
-
 function badgesFor(method, asset) {
   const badges = [];
   const provenance = asset?.provenance || method.provenance;
@@ -636,10 +606,6 @@ function badgesFor(method, asset) {
   } else {
     badges.push({ label: method.badge || 'Mixed provenance', className: 'derived' });
   }
-  if (method.representationLabel) {
-    badges.push({ label: method.representationLabel, className: '' });
-  }
-  if (method.ours) badges.push({ label: 'Ours', className: 'ours' });
   return badges;
 }
 
@@ -653,16 +619,6 @@ function updatePanelMeta() {
   setBadges(els.baselineBadges, baselineMethod ? badgesFor(baselineMethod, baselineAsset) : []);
   setBadges(els.oursBadges, ours ? badgesFor(ours, oursAsset) : []);
 
-  els.baselineProvenance.textContent = baselineAsset?.note
-    || baselineMethod?.provenanceNote || '';
-  els.oursProvenance.textContent = oursAsset?.note || ours?.provenanceNote || '';
-
-  els.baselinePath.textContent = baselineAsset
-    ? shortPath(baselineAsset.splats || baselineAsset.surface || baselineAsset.geometry || '')
-    : '';
-  els.oursPath.textContent = oursAsset
-    ? shortPath(oursAsset.splats || oursAsset.surface || oursAsset.geometry || '')
-    : '';
 }
 
 async function loadPanel(panel, method, asset) {
@@ -807,7 +763,6 @@ async function init() {
 
   makePanels();
   populateSelectors();
-  renderNotes();
   bindUI();
   refresh();
   animate();
