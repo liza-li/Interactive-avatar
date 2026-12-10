@@ -233,6 +233,55 @@ def write_mesh_ply(path: Path, ply):
         fdata.tofile(f)
 
 
+def clean_largest_component(ply):
+    """Keep the largest vertex-connected component of a triangle mesh."""
+    vertices = ply.get('vertex')
+    faces = ply.get('face')
+    if vertices is None or faces is None or len(faces) == 0:
+        return ply, 1
+
+    nv = len(vertices)
+    parent = np.arange(nv, dtype=np.int64)
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for tri in faces:
+        a, b, c = int(tri[0]), int(tri[1]), int(tri[2])
+        ra, rb, rc = find(a), find(b), find(c)
+        if rb != ra:
+            parent[rb] = ra
+        if rc != find(ra):
+            parent[find(rc)] = find(ra)
+
+    roots = np.array([find(i) for i in range(nv)], dtype=np.int64)
+    face_components = roots[faces[:, 0]]
+    counts = np.bincount(face_components, minlength=nv)
+    largest = int(np.argmax(counts))
+    keep = face_components == largest
+    used = np.zeros(nv, dtype=bool)
+    used[faces[keep].ravel()] = True
+    remap = np.full(nv, -1, dtype=np.int64)
+    remap[used] = np.arange(int(used.sum()))
+    cleaned = {
+        'vertex': vertices[used].copy(),
+        'face': remap[faces[keep]].astype(np.int32),
+    }
+    return cleaned, int((counts > 0).sum())
+
+
+def stage_garment(src: Path, dst: Path):
+    """Copy a canonical garment, keeping only its largest connected component."""
+    ply = read_ply(src)
+    cleaned, n_components = clean_largest_component(ply)
+    write_mesh_ply(dst, cleaned)
+    bbox = mesh_bbox(cleaned)
+    return bbox, n_components, len(cleaned['face'])
+
+
 def find_lesa_surface(staging: Path, subject: str, take: str, frame: int):
     """LESA layers are written under test/<Take>/layers/mesh/mesh-fXXXXXX/."""
     path = (
@@ -347,9 +396,10 @@ def main():
         src = Path(cfg['garment'])
         dst = REPO / garment['path']
         if src.exists():
-            bbox = stage_mesh(src, dst)
+            bbox, n_components, n_faces = stage_garment(src, dst)
             garment['bbox'] = [round(v, 4) for v in bbox]
-            report.append(('garment', garment['subject'], 'canonical', 'surface', '-',
+            report.append(('garment', garment['subject'], 'canonical', 'surface',
+                           f'{n_faces} faces / {n_components} comps',
                            dst.stat().st_size))
         elif dst.exists():
             garment['bbox'] = [round(v, 4) for v in mesh_bbox(read_ply(dst))]
