@@ -181,15 +181,16 @@ cloth/body interpenetration at openings. The baked colour is a direct field
 sample, not the volumetric integral, so shading cues differ from the official
 NeRF render.
 
-## Canonical garment row
+## Canonical garment mode
 
-The lower viewer shows the six canonical ELSA garment surfaces, without bodies.
-Each asset is `eval/iter_030000/garment_canonical.ply`: the learned connected
-garment geometry and per-vertex colour, with no LBS, target pose or pose-dependent
-deformation applied. The six meshes are laid out along x in one scene, grounded
-at y = 0 and preserving their relative metric sizes (no per-subject scaling).
-Subject labels are canvas sprites; the shared orbit camera provides the 360°
-inspection.
+The right ELSA panel can switch from the posed avatar to the subject's canonical
+garment. Each asset is `eval/iter_030000/garment_canonical.ply`: the learned
+connected garment geometry and per-vertex colour, with no LBS, target pose or
+pose-dependent deformation applied. The garment is displayed at the current
+avatar's body location (translation only) and yawed to the capture view so it
+faces the camera; its canonical shape and metric scale are unchanged. The left
+baseline panel always shows the full posed body, and the two panels keep sharing
+one camera and URL state.
 
 **Why not animation or video?** A per-frame mesh sequence (150 × 5.95 MB) or a
 skinned glTF would be heavier and still derived. The page uses two posed frames

@@ -13,8 +13,9 @@ Live site: <https://liza-li.github.io/Interactive-avatar/>
 - Change among six subjects (`00016`, `00017`, `00021`, `00035`, `00036`, `00086`)
   and two subject-specific poses. All methods use the **same subject, frame and
   world frame**; frame ids are mapped per subject and test take.
-- The lower wide viewer shows the six canonical ELSA garment surfaces in one
-  Three.js scene, labelled by subject and orbitable through 360°.
+- Toggle the right ELSA panel between **Avatar** (full posed body) and
+  **Garment** (only the subject's canonical ELSA garment surface). The toggle
+  affects only the right panel; the baseline panel always shows the full body.
 - Orbit, zoom and pan either viewport. Cameras are synchronized by default;
   uncheck **Sync cameras** to inspect the two independently.
 - Toggle **Appearance** (the method's colour output) and **Geometry** (neutral
@@ -56,12 +57,12 @@ canonical garment row under `assets/data/garments/<subject>.ply`:
 surface.ply   vertex-coloured mesh (mesh methods, SCARF derived surface)
 splats.ply    INRIA 3DGS PLY, SH0 (Gaussian methods)
 geometry.ply  tracked mesh for geometry/wireframe mode (Gaussian methods)
-garments/*.ply  canonical garment-only surface, vertex-coloured, no LBS/pose
+garments/*.ply  canonical garment-only surface used by the Garment mode
 ```
 
 `assets/manifest.json` is the single source of truth for methods, subjects,
-subject-specific poses, provenance labels, per-asset bounding boxes and the
-canonical garment row. The viewer reads it at
+subject-specific poses, per-asset bounding boxes and the canonical garment assets
+used by the ELSA Garment mode. The viewer reads it at
 load time; adding a method or subject does not require touching `app.js`.
 
 Assets are generated from the trained checkpoints by the scripts in `scripts/`
@@ -127,7 +128,7 @@ index.html                 page shell and UI
 assets/css/style.css       styling
 assets/js/app.js           manifest-driven two-panel viewer
 assets/data/               exported web assets (per method/subject/pose)
-assets/data/garments/      six canonical garment-only surfaces
+assets/data/garments/      six canonical garment-only surfaces (Garment mode)
 assets/manifest.json       methods, subjects, poses, provenance, bboxes
 assets/vendor/             three.js + GaussianSplats3D (MIT)
 scripts/                   exporters, staging/build utilities, sbatch jobs
